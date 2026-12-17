@@ -1,0 +1,157 @@
+[
+  {"model": "text-davinci-003", "family": "GPT-3.5", "creator": "OpenAI", "release": "2022-11-28", "dateExact": true, "priceIn": 20.0, "priceOut": 20.0, "mmlu": null, "gpqa": null, "ctx": 4000, "open": false,
+   "sources": {"release": "https://scale.com/blog/gpt-3-davinci-003-comparison", "price": "https://web.archive.org/web/20221216000930/https://openai.com/api/pricing/", "mmlu": null, "gpqa": null},
+   "notes": "Price: Davinci $0.0200 / 1K tokens (same rate in and out) on the Dec 2022 pricing page; OpenAI deprecations page also lists 'Historical price $20.00 / 1M tokens'. Release date from secondary sources (Scale AI blog, search snippet), no OpenAI primary page seen. ctx=4000 is what the launch docs stated according to an OpenAI community forum thread (later docs said 4,097); secondary, not seen on an OpenAI page. No vendor MMLU for this exact model (the GPT-4 technical report's 'GPT-3.5' 70.0% is attached to the GPT-3.5 Turbo record)."},
+
+  {"model": "GPT-3.5 Turbo", "family": "GPT-3.5", "creator": "OpenAI", "release": "2023-03-01", "dateExact": true, "priceIn": 2.0, "priceOut": 2.0, "mmlu": 70.0, "gpqa": null, "ctx": 4096, "open": false,
+   "sources": {"release": "https://techcrunch.com/2023/03/01/openai-launches-an-api-for-chatgpt-plus-dedicated-capacity-for-enterprise-customers", "price": "https://openai.com/blog/introducing-chatgpt-and-whisper-apis", "mmlu": "https://ar5iv.labs.arxiv.org/html/2303.08774", "gpqa": null},
+   "notes": "Launch price $0.002 / 1K tokens (single rate) per OpenAI post, confirmed on the 2023-03-20 pricing page snapshot. MMLU 70.0% is the 5-shot 'GPT-3.5' column of Table 2 in the GPT-4 technical report; the exact GPT-3.5 model is not specified there, so attribution to gpt-3.5-turbo is an assumption. ctx=4096 (gpt-3.5-turbo-0301): from memory, unverified (no page seen stating the launch context window)."},
+
+  {"model": "GPT-4", "family": "GPT-4", "creator": "OpenAI", "release": "2023-03-14", "dateExact": true, "priceIn": 30.0, "priceOut": 60.0, "mmlu": 86.4, "gpqa": null, "ctx": 8192, "open": false,
+   "sources": {"release": "https://openai.com/index/gpt-4-research/", "price": "https://openai.com/index/gpt-4-research/", "mmlu": "https://ar5iv.labs.arxiv.org/html/2303.08774", "gpqa": null},
+   "notes": "8K model: $0.03 / 1K prompt, $0.06 / 1K completion (also on 2023-03-20 pricing snapshot). API access was by waitlist at launch. MMLU 86.4% is 5-shot (GPT-4 technical report, Table 2); the launch web page chart shows 85.5% (3-shot, English)."},
+
+  {"model": "GPT-4 Turbo", "family": "GPT-4", "creator": "OpenAI", "release": "2023-11-06", "dateExact": true, "priceIn": 10.0, "priceOut": 30.0, "mmlu": 84.7, "gpqa": 42.5, "ctx": 128000, "open": false,
+   "sources": {"release": "https://openai.com/blog/new-models-and-developer-products-announced-at-devday", "price": "https://openai.com/blog/new-models-and-developer-products-announced-at-devday", "mmlu": "https://github.com/openai/simple-evals", "gpqa": "https://github.com/openai/simple-evals"},
+   "notes": "gpt-4-1106-preview, $0.01 / $0.03 per 1K (also on 2023-11-10 pricing snapshot), available to all paying developers. MMLU and GPQA are OpenAI's own simple-evals numbers for gpt-4-1106-preview (zero-shot chat prompt, NOT 5-shot; published after launch, not in the launch post). GPQA in simple-evals is the Diamond set (the GPT-4.1 post labels the identical numbers 'GPQA Diamond'). The GA snapshot gpt-4-turbo-2024-04-09 scores 86.7 / 49.3 in the same table."},
+
+  {"model": "GPT-4o", "family": "GPT-4o", "creator": "OpenAI", "release": "2024-05-13", "dateExact": true, "priceIn": 5.0, "priceOut": 15.0, "mmlu": 87.2, "gpqa": 49.9, "ctx": 128000, "open": false,
+   "sources": {"release": "https://openai.com/index/hello-gpt-4o/", "price": "https://web.archive.org/web/20240515001117/https://openai.com/api/pricing/", "mmlu": "https://github.com/openai/simple-evals", "gpqa": "https://github.com/openai/simple-evals"},
+   "notes": "Launch price $5 / $15 (gpt-4o-2024-05-13), later cut to $2.50 / $10. 128K context stated on the same pricing snapshot. MMLU/GPQA are OpenAI simple-evals numbers for gpt-4o-2024-05-13 (zero-shot chat prompt, not 5-shot; no reasoning). Later snapshot gpt-4o-2024-08-06: 88.7 / 53.1; the GPT-4.5 post quotes GPT-4o GPQA 53.6%. Launch-post charts had no readable numbers."},
+
+  {"model": "GPT-4o mini", "family": "GPT-4o", "creator": "OpenAI", "release": "2024-07-18", "dateExact": true, "priceIn": 0.15, "priceOut": 0.6, "mmlu": 82.0, "gpqa": 40.2, "ctx": 128000, "open": false,
+   "sources": {"release": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/", "price": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/", "mmlu": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/", "gpqa": "https://github.com/openai/simple-evals"},
+   "notes": "MMLU 82.0% stated in the launch post (simple-evals style, not 5-shot). GPQA 40.2 from OpenAI simple-evals README (gpt-4o-mini-2024-07-18, no reasoning), not in the launch post. Price also confirmed on 2024-07-20 pricing snapshot."},
+
+  {"model": "o1-preview", "family": "o1", "creator": "OpenAI", "release": "2024-09-12", "dateExact": true, "priceIn": 15.0, "priceOut": 60.0, "mmlu": 90.8, "gpqa": 73.3, "ctx": 128000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-openai-o1-preview/", "price": "https://web.archive.org/web/20240914222131/https://openai.com/api/pricing/", "mmlu": "https://github.com/openai/simple-evals", "gpqa": "https://github.com/openai/simple-evals"},
+   "notes": "API limited to usage tier 5 at launch. 128K context per pricing snapshot. MMLU/GPQA from OpenAI simple-evals README (reasoning model, zero-shot, not 5-shot; GPQA Diamond)."},
+
+  {"model": "o1-mini", "family": "o1", "creator": "OpenAI", "release": "2024-09-12", "dateExact": true, "priceIn": 3.0, "priceOut": 12.0, "mmlu": 85.2, "gpqa": 60.0, "ctx": 128000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-openai-o1-preview/", "price": "https://web.archive.org/web/20240914222131/https://openai.com/api/pricing/", "mmlu": "https://github.com/openai/simple-evals", "gpqa": "https://github.com/openai/simple-evals"},
+   "notes": "Launch price $3 / $12 (later cut to $1.10 / $4.40). 128K context per pricing snapshot. MMLU/GPQA from OpenAI simple-evals README (reasoning model, zero-shot, not 5-shot; GPQA Diamond)."},
+
+  {"model": "o1", "family": "o1", "creator": "OpenAI", "release": "2024-12-05", "dateExact": true, "priceIn": 15.0, "priceOut": 60.0, "mmlu": 91.8, "gpqa": 75.7, "ctx": 200000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-chatgpt-pro/", "price": "https://web.archive.org/web/20241221052946/https://openai.com/api/pricing/", "mmlu": "https://github.com/openai/simple-evals", "gpqa": "https://github.com/openai/simple-evals"},
+   "notes": "Full o1 in ChatGPT on 2024-12-05; API release (o1-2024-12-17) on 2024-12-17 per OpenAI API changelog (https://developers.openai.com/api/docs/changelog). Price and 200K context from the Dec 2024 pricing snapshot. MMLU/GPQA from OpenAI simple-evals README (reasoning, zero-shot, not 5-shot; GPQA Diamond)."},
+
+  {"model": "o3-mini", "family": "o3", "creator": "OpenAI", "release": "2025-01-31", "dateExact": true, "priceIn": 1.1, "priceOut": 4.4, "mmlu": 86.9, "gpqa": 77.0, "ctx": 200000, "open": false,
+   "sources": {"release": "https://openai.com/index/openai-o3-mini/", "price": "https://web.archive.org/web/20250203052753/https://openai.com/api/pricing/", "mmlu": "https://github.com/openai/simple-evals", "gpqa": "https://openai.com/index/openai-o3-mini/"},
+   "notes": "GPQA Diamond 77.0% is o3-mini (high reasoning effort) from the launch post chart. MMLU 86.9 is o3-mini-high from OpenAI simple-evals (zero-shot, not 5-shot); medium effort: MMLU 85.9, GPQA 74.9; low: 84.9 / 67.6. ctx from OpenAI model docs page (developers.openai.com/api/docs/models/o3-mini)."},
+
+  {"model": "GPT-4.5 Preview", "family": "GPT-4.5", "creator": "OpenAI", "release": "2025-02-27", "dateExact": true, "priceIn": 75.0, "priceOut": 150.0, "mmlu": 90.8, "gpqa": 71.4, "ctx": 128000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-gpt-4-5/", "price": "https://developers.openai.com/api/docs/models/gpt-4.5-preview", "mmlu": "https://github.com/openai/simple-evals", "gpqa": "https://openai.com/index/introducing-gpt-4-5/"},
+   "notes": "Price never changed between launch and shutdown (Jul 2025); read from the OpenAI model docs page, not from a launch-day snapshot. GPQA 71.4% from the launch post (no reasoning); simple-evals README lists 69.5 for the same snapshot. MMLU 90.8 from simple-evals (zero-shot, not 5-shot)."},
+
+  {"model": "GPT-4.1", "family": "GPT-4.1", "creator": "OpenAI", "release": "2025-04-14", "dateExact": true, "priceIn": 2.0, "priceOut": 8.0, "mmlu": 90.2, "gpqa": 66.3, "ctx": 1047576, "open": false,
+   "sources": {"release": "https://openai.com/index/gpt-4-1/", "price": "https://openai.com/index/gpt-4-1/", "mmlu": "https://openai.com/index/gpt-4-1/", "gpqa": "https://openai.com/index/gpt-4-1/"},
+   "notes": "MMLU and GPQA Diamond from the launch post (non-reasoning model; MMLU is simple-evals style, not 5-shot). Exact ctx 1,047,576 from OpenAI model docs page (post says 'up to 1 million tokens')."},
+
+  {"model": "GPT-4.1 mini", "family": "GPT-4.1", "creator": "OpenAI", "release": "2025-04-14", "dateExact": true, "priceIn": 0.4, "priceOut": 1.6, "mmlu": 87.5, "gpqa": 65.0, "ctx": 1047576, "open": false,
+   "sources": {"release": "https://openai.com/index/gpt-4-1/", "price": "https://openai.com/index/gpt-4-1/", "mmlu": "https://openai.com/index/gpt-4-1/", "gpqa": "https://openai.com/index/gpt-4-1/"},
+   "notes": "MMLU and GPQA Diamond from the launch post (non-reasoning; MMLU not 5-shot). ctx: post says 'up to 1 million tokens' for all three models; exact 1,047,576 verified only on the gpt-4.1 docs page and assumed identical for mini."},
+
+  {"model": "GPT-4.1 nano", "family": "GPT-4.1", "creator": "OpenAI", "release": "2025-04-14", "dateExact": true, "priceIn": 0.1, "priceOut": 0.4, "mmlu": 80.1, "gpqa": 50.3, "ctx": 1047576, "open": false,
+   "sources": {"release": "https://openai.com/index/gpt-4-1/", "price": "https://openai.com/index/gpt-4-1/", "mmlu": "https://openai.com/index/gpt-4-1/", "gpqa": "https://openai.com/index/gpt-4-1/"},
+   "notes": "MMLU and GPQA Diamond from the launch post (non-reasoning; MMLU not 5-shot). ctx: post says 'up to 1 million tokens' for all three models; exact 1,047,576 verified only on the gpt-4.1 docs page and assumed identical for nano."},
+
+  {"model": "o3", "family": "o3", "creator": "OpenAI", "release": "2025-04-16", "dateExact": true, "priceIn": 10.0, "priceOut": 40.0, "mmlu": 93.3, "gpqa": 83.4, "ctx": 200000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-o3-and-o4-mini/", "price": "https://web.archive.org/web/20250421013405/https://openai.com/api/pricing/", "mmlu": "https://github.com/openai/simple-evals", "gpqa": "https://github.com/openai/simple-evals"},
+   "notes": "Launch price $10 / $40 (cut to $2 / $8 in June 2025). MMLU/GPQA are o3-high from OpenAI simple-evals README (the launch post evaluates at high reasoning effort but its GPQA chart has no machine-readable numbers); default-effort o3: 92.9 / 82.8; o3-low: 92.8 / 78.6. MMLU is zero-shot, not 5-shot. ctx from OpenAI model docs page."},
+
+  {"model": "o4-mini", "family": "o4", "creator": "OpenAI", "release": "2025-04-16", "dateExact": true, "priceIn": 1.1, "priceOut": 4.4, "mmlu": 90.3, "gpqa": 81.3, "ctx": 200000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-o3-and-o4-mini/", "price": "https://web.archive.org/web/20250421013405/https://openai.com/api/pricing/", "mmlu": "https://github.com/openai/simple-evals", "gpqa": "https://github.com/openai/simple-evals"},
+   "notes": "MMLU/GPQA are o4-mini-high from OpenAI simple-evals README (launch post evaluates at high effort but chart numbers not readable); default-effort o4-mini: 90.0 / 77.6; low: 89.5 / 73.6. MMLU is zero-shot, not 5-shot. ctx from OpenAI model docs page."},
+
+  {"model": "GPT-5", "family": "GPT-5", "creator": "OpenAI", "release": "2025-08-07", "dateExact": true, "priceIn": 1.25, "priceOut": 10.0, "mmlu": null, "gpqa": 85.7, "ctx": 400000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-gpt-5-for-developers/", "price": "https://openai.com/index/introducing-gpt-5-for-developers/", "mmlu": null, "gpqa": "https://openai.com/index/introducing-gpt-5-for-developers/"},
+   "notes": "GPQA Diamond 85.7% = gpt-5 with high reasoning effort, no tools (developer launch post). GPT-5 pro (not an API model at launch) scored 88.4% without tools per the main launch post. ctx = 272K input + 128K reasoning/output."},
+
+  {"model": "GPT-5 mini", "family": "GPT-5", "creator": "OpenAI", "release": "2025-08-07", "dateExact": true, "priceIn": 0.25, "priceOut": 2.0, "mmlu": null, "gpqa": 82.3, "ctx": 400000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-gpt-5-for-developers/", "price": "https://openai.com/index/introducing-gpt-5-for-developers/", "mmlu": null, "gpqa": "https://openai.com/index/introducing-gpt-5-for-developers/"},
+   "notes": "GPQA Diamond with high reasoning effort, no tools. ctx = 272K input + 128K output (stated for all GPT-5 API models)."},
+
+  {"model": "GPT-5 nano", "family": "GPT-5", "creator": "OpenAI", "release": "2025-08-07", "dateExact": true, "priceIn": 0.05, "priceOut": 0.4, "mmlu": null, "gpqa": 71.2, "ctx": 400000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-gpt-5-for-developers/", "price": "https://openai.com/index/introducing-gpt-5-for-developers/", "mmlu": null, "gpqa": "https://openai.com/index/introducing-gpt-5-for-developers/"},
+   "notes": "GPQA Diamond with high reasoning effort, no tools. ctx = 272K input + 128K output (stated for all GPT-5 API models)."},
+
+  {"model": "GPT-5.1", "family": "GPT-5", "creator": "OpenAI", "release": "2025-11-13", "dateExact": true, "priceIn": 1.25, "priceOut": 10.0, "mmlu": null, "gpqa": 88.1, "ctx": 400000, "open": false,
+   "sources": {"release": "https://openai.com/index/gpt-5-1-for-developers/", "price": "https://developers.openai.com/api/docs/models/gpt-5.1", "mmlu": null, "gpqa": "https://openai.com/index/gpt-5-1-for-developers/"},
+   "notes": "Date is API release (gpt-5.1-2025-11-13); ChatGPT rollout started one day earlier (2025-11-12, from memory, unverified). Launch post says pricing is 'the same as GPT-5'; figures read from the model docs page. GPQA Diamond 88.1% = GPT-5.1 high reasoning effort, no tools."},
+
+  {"model": "GPT-5.2", "family": "GPT-5", "creator": "OpenAI", "release": "2025-12-11", "dateExact": true, "priceIn": 1.75, "priceOut": 14.0, "mmlu": null, "gpqa": 92.4, "ctx": 400000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-gpt-5-2/", "price": "https://openai.com/index/introducing-gpt-5-2/", "mmlu": null, "gpqa": "https://openai.com/index/introducing-gpt-5-2/"},
+   "notes": "GPQA Diamond 92.4% = GPT-5.2 Thinking, xhigh reasoning effort, no tools. Sibling gpt-5.2-pro: $21 / $168, GPQA 93.2% (no record created). ctx from model docs page (developers.openai.com/api/docs/models/gpt-5.2)."},
+
+  {"model": "GPT-5.3 Codex", "family": "GPT-5", "creator": "OpenAI", "release": "2026-02-05", "dateExact": true, "priceIn": 1.75, "priceOut": 14.0, "mmlu": null, "gpqa": 92.6, "ctx": 400000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-gpt-5-3-codex/", "price": "https://developers.openai.com/api/docs/models/gpt-5.3-codex", "mmlu": null, "gpqa": "https://openai.com/index/introducing-gpt-5-4/"},
+   "notes": "Released in Codex on 2026-02-05 without API access; gpt-5.3-codex reached the Responses API on 2026-02-24 (OpenAI API changelog). Price read from the model docs page (not a launch-day snapshot). GPQA Diamond 92.6% is not in its own launch post; it comes from the comparison table of the GPT-5.4 post (xhigh reasoning effort)."},
+
+  {"model": "GPT-5.4", "family": "GPT-5", "creator": "OpenAI", "release": "2026-03-05", "dateExact": true, "priceIn": 2.5, "priceOut": 15.0, "mmlu": null, "gpqa": 92.8, "ctx": 1050000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-gpt-5-4/", "price": "https://openai.com/index/introducing-gpt-5-4/", "mmlu": null, "gpqa": "https://openai.com/index/introducing-gpt-5-4/"},
+   "notes": "GPQA Diamond at xhigh reasoning effort. Prompts above 272K input tokens are billed 2x input / 1.5x output. ctx 1,050,000 from model docs page (post says 'up to 1M tokens'). Sibling gpt-5.4-pro: $30 / $180, GPQA 94.4% (no record created)."},
+
+  {"model": "GPT-5.4 mini", "family": "GPT-5", "creator": "OpenAI", "release": "2026-03-17", "dateExact": true, "priceIn": 0.75, "priceOut": 4.5, "mmlu": null, "gpqa": 88.0, "ctx": 400000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/", "price": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/", "mmlu": null, "gpqa": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/"},
+   "notes": "GPQA Diamond at xhigh reasoning effort."},
+
+  {"model": "GPT-5.4 nano", "family": "GPT-5", "creator": "OpenAI", "release": "2026-03-17", "dateExact": true, "priceIn": 0.2, "priceOut": 1.25, "mmlu": null, "gpqa": 82.8, "ctx": 400000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/", "price": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/", "mmlu": null, "gpqa": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/"},
+   "notes": "GPQA Diamond at xhigh reasoning effort. ctx from model docs page (developers.openai.com/api/docs/models/gpt-5.4-nano); API-only model."},
+
+  {"model": "GPT-5.5", "family": "GPT-5", "creator": "OpenAI", "release": "2026-04-23", "dateExact": true, "priceIn": 5.0, "priceOut": 30.0, "mmlu": null, "gpqa": 93.6, "ctx": 1050000, "open": false,
+   "sources": {"release": "https://openai.com/index/introducing-gpt-5-5/", "price": "https://openai.com/index/introducing-gpt-5-5/", "mmlu": null, "gpqa": "https://openai.com/index/introducing-gpt-5-5/"},
+   "notes": "Announced 2026-04-23 (ChatGPT/Codex); API availability 2026-04-24 per the post update and API changelog. GPQA Diamond at xhigh reasoning effort. ctx 1,050,000 from model docs page (post says 1M). Sibling gpt-5.5-pro: $30 / $180, no GPQA reported (no record created)."},
+
+  {"model": "GPT-5.6 Sol", "family": "GPT-5", "creator": "OpenAI", "release": "2026-07-09", "dateExact": true, "priceIn": 5.0, "priceOut": 30.0, "mmlu": null, "gpqa": 94.6, "ctx": 1050000, "open": false,
+   "sources": {"release": "https://openai.com/index/gpt-5-6/", "price": "https://openai.com/index/gpt-5-6/", "mmlu": null, "gpqa": "https://openai.com/index/gpt-5-6/"},
+   "notes": "General availability 2026-07-09 (limited preview from 2026-06-26, https://openai.com/index/previewing-gpt-5-6-sol/). GPQA Diamond from the GA post; reasoning effort not specified in the table. ctx from the current model docs page (not stated in launch post). API price temporarily cut by 'over 20%' from 2026-08-21."},
+
+  {"model": "GPT-5.6 Terra", "family": "GPT-5", "creator": "OpenAI", "release": "2026-07-09", "dateExact": true, "priceIn": 2.5, "priceOut": 15.0, "mmlu": null, "gpqa": 92.9, "ctx": 1050000, "open": false,
+   "sources": {"release": "https://openai.com/index/gpt-5-6/", "price": "https://openai.com/index/gpt-5-6/", "mmlu": null, "gpqa": "https://openai.com/index/gpt-5-6/"},
+   "notes": "Launch price $2.50 / $15; cut to $2 / $12 on 2026-07-30. GPQA Diamond from the GA post; reasoning effort not specified. ctx from the current model docs page (not stated in launch post)."},
+
+  {"model": "GPT-5.6 Luna", "family": "GPT-5", "creator": "OpenAI", "release": "2026-07-09", "dateExact": true, "priceIn": 1.0, "priceOut": 6.0, "mmlu": null, "gpqa": 92.3, "ctx": 1050000, "open": false,
+   "sources": {"release": "https://openai.com/index/gpt-5-6/", "price": "https://openai.com/index/gpt-5-6/", "mmlu": null, "gpqa": "https://openai.com/index/gpt-5-6/"},
+   "notes": "Launch price $1 / $6; cut to $0.20 / $1.20 on 2026-07-30. GPQA Diamond from the GA post; reasoning effort not specified. ctx from the current model docs page (not stated in launch post)."},
+
+  {"model": "Grok 2", "family": "Grok 2", "creator": "xAI", "release": "2024-08-13", "dateExact": true, "priceIn": 2.0, "priceOut": 10.0, "mmlu": 87.5, "gpqa": 56.0, "ctx": 131072, "open": false,
+   "sources": {"release": "https://x.ai/news/grok-2", "price": "https://web.archive.org/web/20241217193631/https://docs.x.ai/docs/models", "mmlu": "https://x.ai/news/grok-2", "gpqa": "https://x.ai/news/grok-2"},
+   "notes": "Released 2024-08-13 as a beta on X; no API at that date. Price and ctx are those of grok-2-1212, the Grok 2 API model released in December 2024 (xAI docs snapshot of 2024-12-17). The earlier public-beta API model 'grok-beta' (2024-11-04, 128K context per xAI post) was listed at $5 / $15. MMLU and GPQA from the xAI launch post table (shot setting / GPQA subset not specified there; no reasoning mode). Sibling Grok-2 mini: MMLU 86.2, GPQA 51.0 (no API price found, no record). x.ai URLs now redirect to spacexsi.com."},
+
+  {"model": "Grok 3", "family": "Grok 3", "creator": "xAI", "release": "2025-02-17", "dateExact": true, "priceIn": 3.0, "priceOut": 15.0, "mmlu": null, "gpqa": 84.6, "ctx": 131072, "open": false,
+   "sources": {"release": "https://en.wikipedia.org/wiki/Grok_(chatbot)", "price": "https://techcrunch.com/2025/04/09/elon-musks-ai-company-xai-launches-an-api-for-grok-3", "mmlu": null, "gpqa": "https://x.ai/news/grok-3"},
+   "notes": "Consumer release 2025-02-17 (xAI blog post dated 2025-02-19); API launched 2025-04-09 at $3 / $15 (TechCrunch; confirmed by xAI docs snapshot 2025-04-15). GPQA: xAI post shows 'Grok 3 Beta (Think)' as 80.2 / 84.6 (two bar segments; the higher one is the widely quoted figure, presumably with extra test-time compute) and 75.4% without reasoning. ctx is the API limit at launch (131,072); the blog post claimed 1M tokens."},
+
+  {"model": "Grok 3 mini", "family": "Grok 3", "creator": "xAI", "release": "2025-02-17", "dateExact": true, "priceIn": 0.3, "priceOut": 0.5, "mmlu": null, "gpqa": 84.0, "ctx": 131072, "open": false,
+   "sources": {"release": "https://en.wikipedia.org/wiki/Grok_(chatbot)", "price": "https://techcrunch.com/2025/04/09/elon-musks-ai-company-xai-launches-an-api-for-grok-3", "mmlu": null, "gpqa": "https://x.ai/news/grok-3"},
+   "notes": "Consumer release 2025-02-17; API launched 2025-04-09 at $0.30 / $0.50 (TechCrunch; confirmed by xAI docs snapshot 2025-04-15). GPQA: xAI post shows 'Grok 3 mini Beta (Think)' as 80.3 / 84 (two bar segments) and 66.2% without reasoning; xAI's later Grok 4 Fast post quotes 'Grok 3 Mini High: 79.0%' on GPQA Diamond."},
+
+  {"model": "Grok 4", "family": "Grok 4", "creator": "xAI", "release": "2025-07-09", "dateExact": true, "priceIn": 3.0, "priceOut": 15.0, "mmlu": null, "gpqa": 87.5, "ctx": 256000, "open": false,
+   "sources": {"release": "https://x.ai/news/grok-4", "price": "https://web.archive.org/web/20250925134254/https://docs.x.ai/docs/models", "mmlu": null, "gpqa": "https://x.ai/news/grok-4"},
+   "notes": "API available at launch (grok-4-0709). Price read from an xAI docs snapshot of 2025-09-25 (no launch-day snapshot parsed; third-party trackers agree $3 / $15 at launch). GPQA 87.5 (reasoning model, always thinking); labelled GPQA Diamond in xAI's Grok 4 Fast post. Grok 4 Heavy w/ Python: 88.4 (not an API model)."},
+
+  {"model": "Grok 4 Fast", "family": "Grok 4", "creator": "xAI", "release": "2025-09-19", "dateExact": true, "priceIn": 0.2, "priceOut": 0.5, "mmlu": null, "gpqa": 85.7, "ctx": 2000000, "open": false,
+   "sources": {"release": "https://x.ai/news/grok-4-fast", "price": "https://x.ai/news/grok-4-fast", "mmlu": null, "gpqa": "https://x.ai/news/grok-4-fast"},
+   "notes": "Price for prompts under 128K tokens ($0.40 / $1.00 above). GPQA Diamond pass@1 85.7% (reasoning variant grok-4-fast-reasoning)."},
+
+  {"model": "Grok 4.1", "family": "Grok 4", "creator": "xAI", "release": "2025-11-17", "dateExact": true, "priceIn": null, "priceOut": null, "mmlu": null, "gpqa": null, "ctx": null, "open": false,
+   "sources": {"release": "https://x.ai/news/grok-4-1", "price": null, "mmlu": null, "gpqa": null},
+   "notes": "Consumer-only launch (grok.com, X, mobile apps); the launch post gives no API availability, price, context window or GPQA. The API counterpart is Grok 4.1 Fast (separate record)."},
+
+  {"model": "Grok 4.1 Fast", "family": "Grok 4", "creator": "xAI", "release": "2025-11-19", "dateExact": true, "priceIn": 0.2, "priceOut": 0.5, "mmlu": null, "gpqa": null, "ctx": 2000000, "open": false,
+   "sources": {"release": "https://x.ai/news/grok-4-1-fast", "price": "https://x.ai/news/grok-4-1-fast", "mmlu": null, "gpqa": null},
+   "notes": "API models grok-4-1-fast-reasoning / -non-reasoning. No GPQA reported by xAI."},
+
+  {"model": "Grok 4.20", "family": "Grok 4", "creator": "xAI", "release": "2026-03-10", "dateExact": true, "priceIn": 2.0, "priceOut": 6.0, "mmlu": null, "gpqa": null, "ctx": 2000000, "open": false,
+   "sources": {"release": "https://docs.x.ai/developers/release-notes", "price": "https://web.archive.org/web/20260311154219/https://docs.x.ai/developers/models", "mmlu": null, "gpqa": null},
+   "notes": "Date is API availability of the 0309 build: xAI release notes only say 'March 2026'; the exact day (2026-03-10, after an API beta opened ~2026-03-03) comes from secondary sources, and the 2026-03-11 docs snapshot already lists grok-4.20-beta-0309. Consumer beta dates back to February 2026 (Wikipedia). Launch price $2 / $6 and 2M context read from the docs snapshots of 2026-03-11 and 2026-04-27; current docs list $1.25 / $2.50 and 1M context (repriced later). No vendor GPQA found."},
+
+  {"model": "Grok 4.3", "family": "Grok 4", "creator": "xAI", "release": "2026-04-30", "dateExact": true, "priceIn": 1.25, "priceOut": 2.5, "mmlu": null, "gpqa": null, "ctx": 1000000, "open": false,
+   "sources": {"release": "https://openrouter.ai/x-ai/grok-4.3", "price": "https://web.archive.org/web/20260521073329/https://docs.x.ai/developers/models/grok-4.3", "mmlu": null, "gpqa": null},
+   "notes": "No xAI announcement post found; release day comes from OpenRouter (model slug grok-4.3-20260430, third-party) and is consistent with xAI docs snapshots (absent on 2026-04-27, present on 2026-05-21). Wikipedia only says April 2026. Price is for prompts under 200K tokens ($2.50 / $5.00 above), from the docs snapshot three weeks after release. No vendor GPQA found."},
+
+  {"model": "Grok 4.5", "family": "Grok 4", "creator": "xAI", "release": "2026-07-08", "dateExact": true, "priceIn": 2.0, "priceOut": 6.0, "mmlu": null, "gpqa": null, "ctx": 500000, "open": false,
+   "sources": {"release": "https://techcrunch.com/2026/07/08/spacexai-releases-grok-4-5-which-elon-describes-as-an-opus-class-model/", "price": "https://x.ai/news/grok-4-5", "mmlu": null, "gpqa": null},
+   "notes": "Just past mid-2026, included as boundary record. Launched 2026-07-08 (press coverage, Wikipedia); the xAI/SpaceXSI post currently displays 2026-07-16 (EU availability followed mid-July). Price for prompts under 200K tokens ($4 / $12 above). ctx 500,000 from the current docs page (docs.grok.com/developers/models/grok-4.5), not stated in the launch post. Launch post reports only coding/agentic benchmarks, no GPQA. Creator now branded SpaceXAI / SpaceXSI."}
+]

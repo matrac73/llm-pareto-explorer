@@ -1,0 +1,9 @@
+requests
+beautifulsoup4
+lxml
+pandas
+pyarrow
+plotly
+playwright
+zstandard
+brotli

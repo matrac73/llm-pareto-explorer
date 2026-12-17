@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.vercel/
+site/
+shots/
+logs/
+raw/*
+!raw/archives_*.json
+data*.json
+template_v*.html
+history/*.tmp

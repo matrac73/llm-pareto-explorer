@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Pareto Explorer — v3</title>
+<style>
+:root{
+  --bg:#0b0d12; --panel:#12151c; --panel2:#181c25; --line:#252a36; --line2:#323848;
+  --ink:#eceef2; --ink2:#9aa1b0; --ink3:#6b7282; --accent:#338ced; --accent-bg:#16304f;
+  --good:#0aac23;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:24px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:16px;margin:0;font-weight:650;white-space:nowrap}
+header .sub{color:var(--ink2);font-size:12px}
+.kpis{display:flex;gap:10px;margin-left:auto}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 12px;min-width:104px}
+.kpi b{display:block;font-size:19px;font-weight:650;line-height:1.15}
+.kpi span{color:var(--ink2);font-size:11px}
+main{display:grid;grid-template-columns:292px minmax(0,1fr) 312px;gap:10px;padding:10px;flex:1 1 auto;min-height:0}
+aside,.center{overflow:auto;min-height:0}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.center{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#chart{height:max(520px,calc(100vh - 380px));min-height:520px;flex:none}
+h2{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);margin:16px 0 7px;font-weight:650}
+h2:first-child{margin-top:0}
+label{display:block;color:var(--ink2);font-size:12px;margin:8px 0 3px}
+label.chk{display:flex;align-items:center;gap:7px;color:var(--ink);margin:5px 0;cursor:pointer}
+select,input[type=text],input[type=number],input[type=date],input[type=search]{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:5px 7px;font:inherit;color-scheme:dark}
+select:focus,input:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent);margin:0}
+.row{display:flex;gap:6px;align-items:center}
+.row>*{flex:1;min-width:0}
+.inl{display:flex;gap:12px;flex-wrap:wrap}
+.inl label.chk{margin:4px 0}
+button{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:5px 9px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.mini{padding:1px 7px;font-size:11px;color:var(--ink2)}
+.seg{display:flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;background:var(--panel2);padding:5px 4px;font-size:12px;color:var(--ink2)}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--accent-bg);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:4px;max-height:132px;overflow:auto;padding:1px}
+.chip{border:1px solid var(--line2);border-radius:999px;padding:1px 8px;font-size:11.5px;cursor:pointer;color:var(--ink3);user-select:none;white-space:nowrap}
+.chip.on{background:var(--accent-bg);border-color:#2b5f9c;color:#fff}
+.chip small{opacity:.65;margin-left:3px}
+.h2row{display:flex;align-items:center;gap:6px;margin:16px 0 7px}
+.h2row h2{margin:0;flex:1}
+.thr{display:grid;grid-template-columns:1fr 84px;gap:5px 8px;align-items:center}
+.thr span{color:var(--ink2);font-size:12px}
+#detail{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:12px}
+#detail .ttl{font-weight:650;font-size:13px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:6px}
+.kv span:nth-child(odd){color:var(--ink2)}
+.kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:10.5px;border:1px solid var(--line2);color:var(--ink2);vertical-align:1px}
+.tag.fp{border-color:#2b5f9c;color:#9cc8f7}
+.tag.tp{border-color:#7a4a1c;color:#f0a878}
+.tag.pf{border-color:#1c6b2a;color:#7fd98c;background:#0f2a15}
+.notes{color:var(--ink2);font-size:11.5px}
+.notes p{margin:6px 0}
+.notes a,#detail a{color:#84b9f3}
+.tabs{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tabs button.on{background:var(--accent-bg);border-color:#2b5f9c}
+.tabs .cnt{color:var(--ink2);margin-left:auto;font-size:12px}
+.tblwrap{overflow:auto;max-height:420px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:4px 9px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--panel2);color:var(--ink2);font-weight:600;cursor:pointer;user-select:none}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#171b24}
+tbody tr.sel{background:var(--accent-bg)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.hint{color:var(--ink3);font-size:11px;margin-top:3px}
+/* panneaux et sections masquables */
+#licSeg{width:330px;flex:none} #licSeg button{padding:6px 8px;font-size:12.5px;white-space:nowrap}
+/* bandes : chaque panneau porte sa propre poignée */
+aside{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.band{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--panel2);color:var(--ink);font-weight:650;font-size:12.5px;text-align:left;flex:none}
+.band:hover{background:#1f2430} .band .chev{margin-left:auto;color:var(--accent);font-size:15px;line-height:1}
+#right .band .chev{margin-left:0;order:-1}
+.pbody{padding:12px;overflow:auto;min-height:0;flex:1}
+main.noL{grid-template-columns:34px minmax(0,1fr) 312px} main.noR{grid-template-columns:292px minmax(0,1fr) 34px} main.noL.noR{grid-template-columns:34px minmax(0,1fr) 34px}
+main.noL #left .pbody, main.noR #right .pbody, .center.noT .tblwrap{display:none}
+main.noL #left .band, main.noR #right .band{writing-mode:vertical-rl;height:100%;padding:12px 7px;border:0;gap:10px}
+main.noL #left .band .chev{margin:0;order:-1}
+.center.noT #chart{flex:1 1 auto;height:auto;min-height:320px} .center.noT .tabs{border-bottom:0}
+#tgT{color:var(--accent);font-size:15px;line-height:1;padding:3px 9px} #tableCard{flex:none}
+.lfilt{margin-bottom:6px!important;padding:3px 7px!important;font-size:12px!important}
+.hist{width:100%;font-size:11.5px;margin-top:4px} .hist td{padding:1px 4px;border:0} .hist td+td{text-align:right}
+.sec{margin-top:14px} .sec:first-child{margin-top:0}
+.chips{max-height:150px}
+.sec>h2,.sec>.h2row{margin:0 0 7px} .sec>h2,.sec>.h2row h2{cursor:pointer;user-select:none}
+.sec>h2::before,.sec>.h2row h2::before{content:"▾";display:inline-block;width:13px;color:var(--ink3)}
+.sec.closed>h2::before,.sec.closed>.h2row h2::before{content:"▸"}
+.sec.closed>.secbody,.sec.closed>.h2row .mini{display:none}
+.sec.closed>h2,.sec.closed>.h2row{margin-bottom:0}
+/* frise temporelle */
+#timebar{padding:8px 12px;display:flex;flex-direction:column;gap:7px;flex:none}
+#timebar .tb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#timebar .lbl{color:var(--ink2);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:650}
+#timebar select{width:auto;padding:3px 6px;font-size:12px}
+#timebar .chips{max-height:none}
+#playBtn{width:74px;background:var(--accent-bg);border-color:#2b5f9c;color:#fff;font-weight:600}
+#tlTxt{min-width:228px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.dual{position:relative;flex:1;height:22px;min-width:180px}
+.dual .track,.dual .fill{position:absolute;top:9px;height:4px;border-radius:2px}
+.dual .track{left:0;right:0;background:var(--line2)} .dual .fill{background:var(--accent)}
+.dual input{position:absolute;left:0;top:0;width:100%;height:22px;margin:0;padding:0;border:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input:focus{outline:none}
+.dual input::-webkit-slider-runnable-track{background:none;height:22px}
+.dual input::-moz-range-track{background:none}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:15px;height:15px;margin-top:3.5px;border-radius:50%;background:#eceef2;border:2px solid var(--accent);cursor:grab}
+.dual input::-moz-range-thumb{pointer-events:auto;width:12px;height:12px;border-radius:50%;background:#eceef2;border:2px solid var(--accent);cursor:grab}
+</style>
+<script>/*__PLOTLY__*/</script>
+</head>
+<body>
+<header>
+  <div><h1>LLM Pareto Explorer</h1><div class="sub" id="subtitle"></div></div>
+  <div class="seg" id="licSeg" role="group" aria-label="Licence"><button data-v="all">Tous</button><button data-v="open">Open source</button><button data-v="closed">Closed source</button></div>
+  <div class="kpis">
+    <div class="kpi"><b id="kN">–</b><span>points affichés</span></div>
+    <div class="kpi"><b id="kP">–</b><span>sur la frontière</span></div>
+    <div class="kpi"><b id="kX">–</b><span>exclus faute de valeur</span></div>
+  </div>
+</header>
+<main>
+<aside id="left">
+<button class="band" id="tgL" title="Masquer ou afficher la personnalisation">Personnalisation<span class="chev">‹</span></button><div class="pbody">
+  <h2>Préréglage</h2>
+  <select id="preset"></select>
+  <div id="focusBox">
+    <label for="focus">Modèle comparé entre fournisseurs</label>
+    <select id="focus"></select>
+  </div>
+
+  <h2>Axes</h2>
+  <label for="xSel">Axe X</label><select id="xSel"></select>
+  <div class="inl"><label class="chk"><input type="checkbox" id="xLog">Échelle log</label><label class="chk"><input type="checkbox" id="xInv">Inverser le sens « meilleur »</label></div>
+  <div class="hint" id="xHint"></div>
+  <label for="ySel">Axe Y</label><select id="ySel"></select>
+  <div class="inl"><label class="chk"><input type="checkbox" id="yLog">Échelle log</label><label class="chk"><input type="checkbox" id="yInv">Inverser le sens « meilleur »</label></div>
+  <div class="hint" id="yHint"></div>
+
+  <h2>Frontière de Pareto</h2>
+  <label class="chk"><input type="checkbox" id="pShow">Tracer la frontière</label>
+  <label class="chk"><input type="checkbox" id="pGroup">Une frontière par groupe de couleur</label>
+  <label class="chk"><input type="checkbox" id="pDim">Estomper les points dominés</label>
+  <label class="chk"><input type="checkbox" id="pOnly">N'afficher que la frontière</label>
+  <label>Forme</label>
+  <div class="seg" id="shape"><button data-v="step">Escalier</button><button data-v="linear">Linéaire</button><button data-v="spline">Lissée</button></div>
+
+  <h2>Granularité</h2>
+  <select id="gran">
+    <option value="endpoint">Endpoints (modèle × fournisseur × effort)</option>
+    <option value="modelEffort">1 point par modèle + effort</option>
+    <option value="family">1 point par famille</option>
+  </select>
+  <div class="hint">En mode réduit : meilleur Y, priorité au fournisseur créateur.</div>
+
+  <h2>Prix utilisés</h2>
+  <select id="priceMode">
+    <option value="def">Par défaut (lancement ou dernier relevé)</option>
+    <option value="launch">Au lancement (premier prix connu)</option>
+    <option value="asof">En vigueur à la fin de la période</option>
+  </select>
+  <div class="hint">« En vigueur » remonte le temps : prix du moment, offres déjà ouvertes et pas encore retirées.</div>
+
+  <h2>Affichage</h2>
+  <label for="colorBy">Couleur par</label>
+  <select id="colorBy">
+    <option value="creator">Créateur</option><option value="party">Créateur vs tiers</option>
+    <option value="license">Licence</option><option value="era">Source</option>
+    <option value="year">Année de sortie</option><option value="provider">Fournisseur d'API</option>
+  </select>
+  <label for="sizeBy">Taille par</label>
+  <select id="sizeBy">
+    <option value="fixed">Fixe</option><option value="ctx">Contexte</option>
+    <option value="costTask">Coût par tâche</option><option value="priceOut">Prix output</option>
+  </select>
+  <label>Étiquettes</label>
+  <div class="seg" id="labels"><button data-v="none">Aucune</button><button data-v="front">Frontière</button><button data-v="all">Toutes</button></div>
+  <div class="hint">◆ losange = date de sortie approximative.</div>
+
+  <h2>Export</h2>
+  <div class="row"><button id="pngBtn">PNG</button><button id="csvBtn">CSV filtré</button><button id="resetBtn">Réinitialiser</button></div>
+</div></aside>
+
+<div class="center">
+  <div class="card" id="chart"></div>
+  <div class="card" id="timebar">
+    <div class="tb">
+      <button id="playBtn" title="Animer la frontière de Pareto sur l'intervalle sélectionné">▶ Lire</button>
+      <button id="anReset" title="Revenir à l'intervalle de départ" style="display:none">⟲</button>
+      <div class="dual"><div class="track"></div><div class="fill" id="tlFill"></div><input type="range" id="tlA" aria-label="Début de l'intervalle"><input type="range" id="tlB" aria-label="Fin de l'intervalle"></div>
+      <span id="tlTxt"></span>
+    </div>
+    <div class="tb">
+      <span class="lbl">Période</span><div class="chips" id="dShort"></div>
+      <span class="lbl" style="margin-left:auto">Animation</span>
+      <select id="anMode" title="Cumul : tous les modèles sortis depuis le début de l'intervalle. Fenêtre glissante : seulement les modèles sortis dans la fenêtre."><option value="cum">Cumul</option><option value="win">Fenêtre glissante</option></select>
+      <select id="anWin" title="Largeur de la fenêtre glissante"><option value="3">3 mois</option><option value="6">6 mois</option><option value="12">12 mois</option><option value="24">24 mois</option></select>
+      <select id="anStep" title="Pas entre deux images"><option value="auto">Pas auto</option><option value="1">Pas 1 mois</option><option value="3">Pas 3 mois</option><option value="6">Pas 6 mois</option><option value="12">Pas 1 an</option></select>
+      <select id="anSpeed" title="Vitesse"><option value="900">Lente</option><option value="450">Normale</option><option value="200">Rapide</option></select>
+    </div>
+  </div>
+  <div class="card" id="tableCard">
+    <div class="tabs">
+      <button id="tabFront" class="on">Points de la frontière</button><button id="tabAll">Tous les points</button>
+      <span class="cnt" id="tblCnt"></span><button id="tgT" title="Masquer ou afficher le tableau">▾</button>
+    </div>
+    <div class="tblwrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  </div>
+</div>
+
+<aside id="right">
+<button class="band" id="tgR" title="Masquer ou afficher la recherche et les filtres">Recherche et filtres<span class="chev">›</span></button><div class="pbody">
+  <h2>Recherche</h2>
+  <input type="search" id="q" placeholder="modèle, créateur, fournisseur…">
+
+  <h2>Date de sortie</h2>
+  <div class="row"><input type="date" id="dFrom"><input type="date" id="dTo"></div>
+  <div class="hint">Périodes, intervalle et animation : frise sous le graphe.</div>
+  <label class="chk"><input type="checkbox" id="exactOnly">Dates exactes uniquement</label>
+
+  <h2>Source</h2><div class="chips" id="fEra"></div>
+  <h2>Servi par</h2><div class="chips" id="fParty"></div>
+  <h2>Licence</h2><div class="chips" id="fLic"></div>
+  <div class="h2row"><h2>Créateurs</h2><button class="mini" data-all="fCreator">Tous</button><button class="mini" data-none="fCreator">Aucun</button></div>
+  <input type="search" class="lfilt" data-list="fCreator" placeholder="filtrer la liste…"><div class="chips" id="fCreator"></div>
+  <div class="h2row"><h2>Fournisseurs d'API</h2><button class="mini" data-all="fProvider">Tous</button><button class="mini" data-none="fProvider">Aucun</button></div>
+  <input type="search" class="lfilt" data-list="fProvider" placeholder="azure, bedrock, groq…"><div class="chips" id="fProvider"></div>
+  <h2>Disponibilité de l'offre</h2><div class="chips" id="fOff"></div>
+
+  <h2>Seuils</h2>
+  <div class="thr">
+    <span>AA Intelligence ≥</span><input type="number" id="tAA" step="1">
+    <span>BenchLM ≥</span><input type="number" id="tBL" step="1">
+    <span>Coût / tâche ≤ ($)</span><input type="number" id="tCost" step="0.1">
+    <span>Latence 1er token ≤ (s)</span><input type="number" id="tTtft" step="1">
+    <span>Prix output ≤ ($/M)</span><input type="number" id="tOut" step="1">
+    <span>Contexte ≥ (k tokens)</span><input type="number" id="tCtx" step="50">
+    <span>Taux d'erreur ≤ (%)</span><input type="number" id="tErr" step="1">
+  </div>
+  <div class="hint">Un seuil renseigné écarte aussi les points sans valeur pour cette métrique.</div>
+
+  <h2>Fiche détail</h2>
+  <div id="detail"><span style="color:var(--ink2)">Cliquez un point du graphe ou une ligne du tableau.</span></div>
+
+  <h2>Sources et méthode</h2>
+  <div class="notes" id="notes"></div>
+</div></aside>
+</main>
+
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const RECS = DATA.records, META = DATA.meta;
+// Les champs vides ne sont pas stockés dans le fichier : on les rétablit à null
+const FIELDS = ["effort","variant","provider","firstParty","release","dateExact","dateNote","open","ctx","aa5","aa43","aa43Est","benchlm","arena","arenaDate","eci","mmlu","mmluSrc","mmluPro","gpqa","gpqaSrc","hle","costTask","cost43","timeTask","ttft","speed","perfDate","errRate","priceIn","priceOut","blended","priceNote","params","h","off","psrc","refs","notes"];
+RECS.forEach(d => { for (const k of FIELDS) if (d[k] === undefined) d[k] = null; if (!d.sources) d.sources = []; d._p0 = [d.priceIn, d.priceOut, d.blended]; });
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Métriques ---------- */
+const METRICS = {
+  release: {name:"Date de sortie", short:"Sortie", best:"min", date:true},
+  aa5:     {name:"AA Intelligence Index " + (META.aaIndexVersion || "v5").replace(/^(v\d+).*/, "$1"), short:"AA " + (META.aaIndexVersion || "v5").replace(/^(v\d+).*/, "$1"), best:"max", dec:1},
+  aa43:    {name:"AA Intelligence Index v4.3 (historique, 2022 → oct. 2026)", short:"AA v4.3", best:"max", dec:1},
+  benchlm: {name:"Score BenchLM", short:"BenchLM", best:"max", dec:1},
+  arena:   {name:"Score LMArena (Elo texte)", short:"LMArena", best:"max", dec:0},
+  eci:     {name:"Indice de capacités Epoch (ECI)", short:"ECI", best:"max", dec:1},
+  gpqa:    {name:"GPQA Diamond (%)", short:"GPQA", best:"max", dec:1, unit:" %"},
+  mmlu:    {name:"MMLU (%, 5-shot si publié)", short:"MMLU", best:"max", dec:1, unit:" %"},
+  mmluPro: {name:"MMLU-Pro (%, mesuré par AA)", short:"MMLU-Pro", best:"max", dec:1, unit:" %"},
+  hle:     {name:"Humanity's Last Exam (%, mesuré par AA)", short:"HLE", best:"max", dec:1, unit:" %"},
+  params:  {name:"Paramètres (milliards)", short:"Paramètres", best:"max", dec:1, unit:" Md"},
+  costTask:{name:"Coût par tâche ($)", short:"Coût/tâche", best:"min", dec:3, pre:"$"},
+  cost43:  {name:"Coût par tâche, index v4.3 ($)", short:"Coût/tâche v4.3", best:"min", dec:3, pre:"$"},
+  speed:   {name:"Vitesse de sortie (tokens/s)", short:"Vitesse", best:"max", dec:0, unit:" tok/s"},
+  timeTask:{name:"Temps par tâche (min)", short:"Temps/tâche", best:"min", dec:1, unit:" min"},
+  ttft:    {name:"Latence 1er token de réponse (s)", short:"1er token", best:"min", dec:1, unit:" s"},
+  errRate: {name:"Taux d'erreur (%)", short:"Erreurs", best:"min", dec:1, unit:" %"},
+  priceIn: {name:"Prix input ($/M tokens)", short:"Prix in", best:"min", dec:2, pre:"$"},
+  priceOut:{name:"Prix output ($/M tokens)", short:"Prix out", best:"min", dec:2, pre:"$"},
+  blended: {name:"Prix blended 3:1 ($/M tokens)", short:"Blended", best:"min", dec:2, pre:"$"},
+  ctx:     {name:"Contexte (tokens)", short:"Contexte", best:"max", ctx:true},
+};
+const nf = (v, d) => v.toLocaleString("fr-FR", {minimumFractionDigits:0, maximumFractionDigits:d});
+function fmt(k, v){
+  if (v == null) return "–";
+  const m = METRICS[k];
+  if (m.date) return new Date(v).toLocaleDateString("fr-FR", {day:"2-digit", month:"short", year:"numeric"});
+  if (m.ctx) return v >= 1e6 ? nf(v/1e6, 2) + " M" : nf(v/1e3, 0) + " k";
+  const d = (m.pre === "$" && Math.abs(v) < 0.1) ? 4 : m.dec;
+  return (m.pre || "") + nf(v, d) + (m.unit || "");
+}
+const val = (d, k) => k === "release" ? (d.release ? Date.parse(d.release) : null) : d[k];
+
+/* ---------- Couleurs : teinte fixe par entité, jamais par rang ---------- */
+const LAB_COLORS = {
+  "OpenAI":"#00a888", "Anthropic":"#e76624", "Google":"#338ced", "Meta":"#9887ef", "xAI":"#d8dbe2",
+  "DeepSeek":"#e24d8b", "Alibaba":"#d28e05", "Mistral":"#eb6263", "Z AI":"#0aac23", "Kimi":"#84b9f3",
+  "MiniMax":"#c06fd8", "NVIDIA":"#7fb432", "Amazon":"#f0a878", "Microsoft":"#5fc7d6", "Thinking Machines":"#b9a26a",
+};
+const OTHER = "#737b8c";
+const FIXED = {
+  party:{"Créateur":"#338ced", "Tiers":"#e76624", "Sans endpoint mesuré":"#737b8c"},
+  license:{"Open weights":"#00a888", "Propriétaire":"#e76624", "Inconnu":"#737b8c"},
+  era:{"Leaderboard AA":"#338ced", "Archives historiques":"#e76624", "Catalogues fournisseurs":"#00a888"},
+  year:{},
+};
+// Années : une seule teinte, du clair (ancien) au foncé (récent), calculée sur les années présentes
+{
+  const ys = [...new Set(RECS.map(d => d.release && d.release.slice(0, 4)).filter(Boolean))].sort();
+  const A = [0xdc, 0xec, 0xfe], B = [0x1b, 0x64, 0xbe];
+  ys.forEach((y, i) => { const t = ys.length > 1 ? i / (ys.length - 1) : 1; FIXED.year[y] = "#" + A.map((a, j) => Math.round(a + (B[j] - a) * t).toString(16).padStart(2, "0")).join(""); });
+}
+const HOST_PALETTE = ["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef","#eb6263","#84b9f3","#c06fd8","#7fb432","#f0a878","#5fc7d6","#b9a26a","#d8dbe2"];
+const partyOf = d => d.firstParty === true ? "Créateur" : d.firstParty === false ? "Tiers" : "Sans endpoint mesuré";
+const licOf = d => d.open === true ? "Open weights" : d.open === false ? "Propriétaire" : "Inconnu";
+const provOf = d => d.provider || "Sans endpoint mesuré";
+const GROUP = {
+  creator: d => d.creator, party: partyOf, license: licOf, era: d => d.era,
+  year: d => d.release ? d.release.slice(0, 4) : "?", provider: provOf,
+};
+// Fournisseurs : couleur attribuée une fois pour toutes, par volume décroissant sur l'ensemble du jeu de données
+const provRank = Object.entries(RECS.reduce((a, d) => (a[provOf(d)] = (a[provOf(d)] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).map(e => e[0]);
+function colorOf(mode, g){
+  if (mode === "creator") return LAB_COLORS[g] || OTHER;
+  if (mode === "provider"){ if (g === "Sans endpoint mesuré") return OTHER; if (LAB_COLORS[g]) return LAB_COLORS[g]; const i = provRank.indexOf(g); return i >= 0 && i < 40 ? HOST_PALETTE[i % HOST_PALETTE.length] : OTHER; }
+  return (FIXED[mode] || {})[g] || OTHER;
+}
+
+/* ---------- État ---------- */
+const PRESETS = {
+  aa_cost:  {name:"AA intelligence vs coût/tâche", x:"costTask", y:"aa5", xLog:true, gran:"endpoint"},
+  aa_ttft:  {name:"AA intelligence vs latence", x:"ttft", y:"aa5", xLog:true, gran:"endpoint"},
+  aa_time:  {name:"AA intelligence vs temps/tâche", x:"timeTask", y:"aa5", xLog:true, gran:"endpoint"},
+  hist_price:{name:"Historique : AA v4.3 vs prix blended (GPT-3.5 → oct. 2026)", x:"blended", y:"aa43", xLog:true, gran:"endpoint", priceMode:"asof"},
+  hist_cost: {name:"Historique : AA v4.3 vs coût/tâche v4.3", x:"cost43", y:"aa43", xLog:true, gran:"modelEffort"},
+  hist_time: {name:"Historique : AA v4.3 dans le temps", x:"release", y:"aa43", gran:"family", shape:"step"},
+  params_time:{name:"Taille des modèles dans le temps (2018 → aujourd'hui)", x:"release", y:"params", yLog:true, gran:"family", shape:"step"},
+  bl_price: {name:"BenchLM vs prix output", x:"priceOut", y:"benchlm", xLog:true, gran:"family"},
+  bl_time:  {name:"BenchLM dans le temps (escalier des records SOTA)", x:"release", y:"benchlm", gran:"family", shape:"step"},
+  arena_time:{name:"LMArena dans le temps (2023 → aujourd'hui)", x:"release", y:"arena", gran:"family", shape:"step"},
+  arena_price:{name:"LMArena vs prix output", x:"priceOut", y:"arena", xLog:true, gran:"family"},
+  eci_time: {name:"Indice Epoch (ECI) dans le temps", x:"release", y:"eci", gran:"family", shape:"step"},
+  gpqa_bl:  {name:"GPQA vs prix blended", x:"blended", y:"gpqa", xLog:true, gran:"family"},
+  mmlu_time:{name:"MMLU dans le temps", x:"release", y:"mmlu", gran:"family", shape:"step"},
+  out_time: {name:"Prix output dans le temps", x:"release", y:"priceOut", yLog:true, gran:"family", shape:"step"},
+  providers:{name:"Fournisseurs d'un même modèle (coût vs latence)", x:"blended", y:"ttft", xLog:true, yLog:true, gran:"endpoint", colorBy:"provider", labels:"all", focus:true, pDim:false},
+};
+const DEF = {preset:"aa_cost", x:"costTask", y:"aa5", xLog:true, yLog:false, xInv:false, yInv:false,
+  pShow:true, pGroup:false, pDim:true, pOnly:false, shape:"linear", gran:"endpoint",
+  colorBy:"creator", sizeBy:"fixed", labels:"front", focus:"", tab:"front", sort:{k:null, dir:1}, sel:null,
+  priceMode:"def", anMode:"cum", anWin:"12", anStep:"auto", anSpeed:"450"};
+let S;
+const F = {};  // filtres à puces : id -> Set des valeurs actives
+
+/* ---------- Construction de l'interface ---------- */
+function fillSelect(el, entries){ el.innerHTML = entries.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""); }
+fillSelect($("preset"), [...Object.entries(PRESETS).map(([k, p]) => [k, p.name]), ["custom", "Personnalisé"]]);
+const axisOpts = Object.entries(METRICS).map(([k, m]) => [k, m.name]);
+fillSelect($("xSel"), axisOpts); fillSelect($("ySel"), axisOpts);
+
+// Modèles servis par au moins 3 fournisseurs (préréglage « fournisseurs »)
+const provCount = {};
+RECS.forEach(d => { if (d.provider) (provCount[d.model] = provCount[d.model] || new Set()).add(d.provider); });
+const FOCUS_MODELS = Object.entries(provCount).filter(e => e[1].size >= 3).sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
+fillSelect($("focus"), [["", "— tous les modèles —"], ...FOCUS_MODELS.map(([m, s]) => [m, `${m} (${s.size} fournisseurs)`])]);
+
+const CHIPS = {
+  fEra: {get: d => d.era}, fParty: {get: partyOf}, fLic: {get: licOf},
+  fCreator: {get: d => d.creator}, fProvider: {get: provOf},
+  fOff: {get: d => d.off ? "Retirée" : d.h || d.era === "Leaderboard AA" ? "Active" : "Non suivie"},
+};
+function buildChips(){
+  for (const [id, c] of Object.entries(CHIPS)){
+    const cnt = {};
+    RECS.forEach(d => { const g = c.get(d); cnt[g] = (cnt[g] || 0) + 1; });
+    const vals = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+    c.vals = vals; F[id] = new Set(vals);
+    $(id).innerHTML = vals.map(v => `<span class="chip on" data-v="${esc(v)}">${esc(v)}<small>${cnt[v]}</small></span>`).join("");
+    $(id).onclick = e => { const ch = e.target.closest(".chip"); if (!ch) return; const v = ch.dataset.v; F[id].has(v) ? F[id].delete(v) : F[id].add(v); ch.classList.toggle("on"); render(); };
+  }
+}
+document.querySelectorAll(".lfilt").forEach(i => i.oninput = () => { const q = i.value.trim().toLowerCase(); $(i.dataset.list).querySelectorAll(".chip").forEach(c => c.style.display = !q || c.dataset.v.toLowerCase().includes(q) ? "" : "none"); });
+const LIC = {all:["Open weights", "Propriétaire", "Inconnu"], open:["Open weights"], closed:["Propriétaire"]};
+$("licSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; const s = new Set(LIC[b.dataset.v]); F.fLic = new Set(CHIPS.fLic.vals.filter(v => s.has(v))); $("fLic").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", s.has(c.dataset.v))); render(); };
+function syncLic(){ const cur = CHIPS.fLic.vals.filter(v => F.fLic.has(v)).join(); $("licSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", cur === CHIPS.fLic.vals.filter(v => LIC[b.dataset.v].includes(v)).join())); }
+function setChips(id, on){ F[id] = new Set(on ? CHIPS[id].vals : []); $(id).querySelectorAll(".chip").forEach(c => c.classList.toggle("on", on)); }
+document.querySelectorAll("[data-all]").forEach(b => b.onclick = () => { setChips(b.dataset.all, true); render(); });
+document.querySelectorAll("[data-none]").forEach(b => b.onclick = () => { setChips(b.dataset.none, false); render(); });
+
+const DATES = RECS.map(d => d.release).filter(Boolean).sort();
+const DMIN = DATES[0], DMAX = DATES[DATES.length - 1];
+/* ---------- Frise temporelle : périodes, intervalle à deux poignées, animation ---------- */
+const pad2 = n => String(n).padStart(2, "0");
+const ym = s => +s.slice(0, 4) * 12 + (+s.slice(5, 7) - 1);
+const M0 = ym(DMIN), NM = ym(DMAX) - M0;                       // index de mois : 0 … NM
+const mStart = i => { const t = M0 + i; return `${Math.floor(t / 12)}-${pad2(t % 12 + 1)}-01`; };
+const mEnd = i => { const t = M0 + i, y = Math.floor(t / 12), m = t % 12; return `${y}-${pad2(m + 1)}-${pad2(new Date(y, m + 1, 0).getDate())}`; };
+const mName = i => { const t = M0 + i; return new Date(Math.floor(t / 12), t % 12, 1).toLocaleDateString("fr-FR", {month:"short", year:"numeric"}); };
+const clampM = i => Math.max(0, Math.min(NM, i));
+const Y0 = +DMIN.slice(0, 4), Y1 = +DMAX.slice(0, 4);
+const SHORTCUTS = [["Tout", DMIN, DMAX]];
+if (Y0 < 2022) SHORTCUTS.push([`${Y0}–2021`, DMIN, "2021-12-31"]);
+for (let y = Math.max(Y0, 2022); y <= Y1; y++) SHORTCUTS.push([String(y), `${y}-01-01`, `${y}-12-31`]);
+SHORTCUTS.push(["12 derniers mois", mStart(clampM(NM - 11)), DMAX], ["≥ sept. 2026", "2026-09-01", DMAX]);
+$("dShort").innerHTML = SHORTCUTS.map((s, i) => `<span class="chip" data-i="${i}">${s[0]}</span>`).join("");
+$("dShort").onclick = e => { const ch = e.target.closest(".chip"); if (!ch) return; const s = SHORTCUTS[+ch.dataset.i]; clearAnim(); $("dFrom").value = s[1] < DMIN ? DMIN : s[1]; $("dTo").value = s[2] > DMAX ? DMAX : s[2]; render(); };
+$("tlA").max = $("tlB").max = NM;
+const curFrom = () => $("dFrom").value || DMIN, curTo = () => $("dTo").value || DMAX;
+function syncTimeline(){
+  const f = curFrom(), t = curTo(), a = clampM(ym(f) - M0), b = Math.max(a, clampM(ym(t) - M0));
+  $("tlA").value = a; $("tlB").value = b;
+  $("tlFill").style.left = (NM ? a / NM * 100 : 0) + "%"; $("tlFill").style.width = (NM ? (b - a) / NM * 100 : 100) + "%";
+  $("tlTxt").textContent = `${mName(a)} → ${mName(b)} · ${b - a + 1} mois`;
+  $("dShort").querySelectorAll(".chip").forEach((c, i) => { const s = SHORTCUTS[i]; c.classList.toggle("on", !AN.extent && f === (s[1] < DMIN ? DMIN : s[1]) && t === (s[2] > DMAX ? DMAX : s[2])); });
+  $("playBtn").textContent = AN.timer ? "❚❚ Pause" : "▶ Lire"; $("anReset").style.display = AN.extent ? "" : "none";
+  $("anWin").style.display = S.anMode === "win" ? "" : "none";
+}
+$("tlA").oninput = () => { clearAnim(); const a = Math.min(+$("tlA").value, +$("tlB").value); $("dFrom").value = a === 0 ? DMIN : mStart(a); render(); };
+$("tlB").oninput = () => { clearAnim(); const b = Math.max(+$("tlA").value, +$("tlB").value); $("dTo").value = b === NM ? DMAX : mEnd(b); render(); };
+// Animation : l'étendue [A, B] est l'intervalle sélectionné au lancement ; les axes restent figés sur cette étendue.
+const AN = {timer:null, extent:null, dates:null, t:null};
+function clearAnim(){ if (AN.timer) clearInterval(AN.timer); AN.timer = null; AN.extent = null; AN.dates = null; AN.t = null; }
+function pauseAnim(){ if (AN.timer) clearInterval(AN.timer); AN.timer = null; syncTimeline(); }
+function animFrame(){
+  const [A, B] = AN.extent, w = +S.anWin, from = S.anMode === "win" ? Math.max(A, AN.t - w + 1) : A;
+  $("dFrom").value = from === A ? AN.dates[0] : mStart(from); $("dTo").value = AN.t >= B ? AN.dates[1] : mEnd(AN.t);
+  render();
+}
+function playAnim(){
+  if (AN.timer) return pauseAnim();
+  if (!AN.extent){ const f = curFrom(), t = curTo(); AN.extent = [clampM(ym(f) - M0), clampM(ym(t) - M0)]; AN.dates = [f, t]; AN.t = null; }
+  const [A, B] = AN.extent;
+  if (B <= A){ clearAnim(); return render(); }
+
+  if (AN.t == null || AN.t >= B){
+    // on saute les mois de début sans aucun point traçable
+    const first = filtered(AN.dates[0], AN.dates[1]).filter(d => val(d, S.x) != null && val(d, S.y) != null).reduce((m, d) => d.release && d.release < m ? d.release : m, "9999");
+    const a0 = first === "9999" ? A : Math.max(A, clampM(ym(first) - M0));
+    AN.t = Math.min(B, S.anMode === "win" ? Math.max(a0, A + +S.anWin - 1) : a0);
+  }
+  const step = S.anStep === "auto" ? Math.max(1, Math.ceil((B - AN.t) / 72)) : +S.anStep;   // pas auto : au plus ~72 images
+  AN.timer = setInterval(() => { if (AN.t >= B) return pauseAnim(); AN.t = Math.min(B, AN.t + step); animFrame(); }, +S.anSpeed);
+  animFrame();
+}
+$("playBtn").onclick = playAnim;
+$("anReset").onclick = () => { const d = AN.dates; clearAnim(); if (d){ $("dFrom").value = d[0]; $("dTo").value = d[1]; } render(); };
+for (const id of ["anMode", "anWin", "anStep", "anSpeed"]) $(id).onchange = () => { S[id] = $(id).value; const playing = !!AN.timer; pauseAnim(); if (playing) playAnim(); else if (AN.extent && AN.t != null) animFrame(); else render(); };
+
+/* ---------- Panneaux et sections masquables (état mémorisé dans le navigateur) ---------- */
+const store = {get(k, d){ try { const v = localStorage.getItem("lpe3." + k); return v == null ? d : JSON.parse(v); } catch (e){ return d; } }, set(k, v){ try { localStorage.setItem("lpe3." + k, JSON.stringify(v)); } catch (e){} }};
+const UI = store.get("ui", {L:true, R:true, T:true, closed:[]});
+function applyUI(){
+  document.querySelector("main").classList.toggle("noL", !UI.L); document.querySelector("main").classList.toggle("noR", !UI.R);
+  document.querySelector(".center").classList.toggle("noT", !UI.T);
+  $("tgL").querySelector(".chev").textContent = UI.L ? "‹" : "›"; $("tgR").querySelector(".chev").textContent = UI.R ? "›" : "‹"; $("tgT").textContent = UI.T ? "▾" : "▴";
+  for (const [id, k] of [["tgL", "L"], ["tgR", "R"], ["tgT", "T"]]) $(id).setAttribute("aria-expanded", UI[k]);
+  document.querySelectorAll(".sec").forEach(s => s.classList.toggle("closed", UI.closed.includes(s.dataset.sec)));
+  store.set("ui", UI);
+  if (window.Plotly && $("chart").data) Plotly.Plots.resize("chart");
+}
+for (const [id, k] of [["tgL", "L"], ["tgR", "R"], ["tgT", "T"]]) $(id).onclick = () => { UI[k] = !UI[k]; applyUI(); };
+document.querySelectorAll("aside .pbody").forEach(as => {
+  let sec = null, body = null;
+  [...as.children].forEach(el => {
+    if (el.tagName === "H2" || el.classList.contains("h2row")){
+      sec = document.createElement("div"); sec.className = "sec"; sec.dataset.sec = as.parentNode.id + ":" + el.textContent.trim().split("\n")[0].replace(/(Tous|Aucun)+$/, "");
+      body = document.createElement("div"); body.className = "secbody"; as.insertBefore(sec, el); sec.append(el, body);
+      (el.tagName === "H2" ? el : el.querySelector("h2")).onclick = () => { const k = sec0.dataset.sec, i = UI.closed.indexOf(k); i >= 0 ? UI.closed.splice(i, 1) : UI.closed.push(k); applyUI(); };
+      const sec0 = sec;
+    } else if (body) body.appendChild(el);
+  });
+});
+
+/* ---------- Liaison des contrôles ---------- */
+const CHECKS = ["xLog", "yLog", "xInv", "yInv", "pShow", "pGroup", "pDim", "pOnly"];
+const SELECTS = {xSel:"x", ySel:"y", gran:"gran", colorBy:"colorBy", sizeBy:"sizeBy", priceMode:"priceMode"};
+function syncControls(){
+  $("preset").value = S.preset; $("focus").value = S.focus;
+  CHECKS.forEach(k => $(k).checked = S[k]);
+  for (const [id, k] of Object.entries(SELECTS)) $(id).value = S[k];
+  for (const id of ["shape", "labels"]) $(id).querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S[id]));
+  $("xLog").disabled = !!METRICS[S.x].date; $("yLog").disabled = !!METRICS[S.y].date;
+  $("tabFront").classList.toggle("on", S.tab === "front"); $("tabAll").classList.toggle("on", S.tab === "all");
+  for (const id of ["anMode", "anWin", "anStep", "anSpeed"]) $(id).value = S[id];
+  syncTimeline(); syncLic();
+}
+function custom(){ S.preset = "custom"; }
+CHECKS.forEach(k => $(k).onchange = () => { S[k] = $(k).checked; if (k !== "pShow" && k !== "pDim" && k !== "pOnly" && k !== "pGroup") custom(); render(); });
+for (const [id, k] of Object.entries(SELECTS)) $(id).onchange = () => {
+  S[k] = $(id).value;
+  if (k === "x" || k === "y"){ custom(); S[k + "Inv"] = false; if (METRICS[S[k]].date) S[k + "Log"] = false; }
+  render();
+};
+for (const id of ["shape", "labels"]) $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; S[id] = b.dataset.v; render(); };
+function applyPreset(k){
+  const p = PRESETS[k]; if (!p) return;
+  Object.assign(S, {preset:k, x:p.x, y:p.y, xLog:!!p.xLog, yLog:!!p.yLog, xInv:false, yInv:false, gran:p.gran,
+    colorBy:p.colorBy || "creator", labels:p.labels || "front", shape:p.shape || "linear", priceMode:p.priceMode || "def", pShow:true, pGroup:false, pOnly:false, pDim:p.pDim !== false,
+    focus:p.focus ? (S.focus || (FOCUS_MODELS[0] || [""])[0]) : ""});
+}
+$("preset").onchange = () => { applyPreset($("preset").value); render(); };
+$("focus").onchange = () => { S.focus = $("focus").value; render(); };
+["q", "exactOnly", "tAA", "tBL", "tCost", "tTtft", "tOut", "tCtx", "tErr"].forEach(id => $(id).oninput = () => render());
+["dFrom", "dTo"].forEach(id => $(id).oninput = () => { clearAnim(); render(); });
+$("tabFront").onclick = () => { S.tab = "front"; render(); };
+$("tabAll").onclick = () => { S.tab = "all"; render(); };
+function reset(){
+  clearAnim();
+  S = JSON.parse(JSON.stringify(DEF));
+  ["q", "tAA", "tBL", "tCost", "tTtft", "tOut", "tCtx", "tErr"].forEach(id => $(id).value = "");
+  $("dFrom").value = DMIN; $("dTo").value = DMAX; $("exactOnly").checked = false;
+  Object.keys(CHIPS).forEach(id => setChips(id, true));
+  applyPreset("aa_cost");
+}
+$("resetBtn").onclick = () => { reset(); render(); };
+
+/* ---------- Prix selon le mode choisi (défaut, lancement, en vigueur à une date) ---------- */
+const bl3 = (i, o) => i == null || o == null ? null : (3 * i + o) / 4;
+function setPrices(to){
+  const m = S.priceMode;
+  for (const d of RECS){
+    d._hidden = false;
+    if (m === "def" || !d.h){ [d.priceIn, d.priceOut, d.blended] = d._p0; continue; }
+    let p = d.h[0];
+    if (m === "asof"){
+      p = null; for (const q of d.h) if (q[0] <= to) p = q;
+      if (!p || (d.off && d.off < to)){ d._hidden = true; [d.priceIn, d.priceOut, d.blended] = d._p0; continue; }
+    }
+    d.priceIn = p[1]; d.priceOut = p[2]; d.blended = bl3(p[1], p[2]);
+  }
+}
+/* ---------- Filtrage, réduction, frontière ---------- */
+const numOr = id => { const v = $(id).value; return v === "" ? null : +v; };
+function filtered(from = $("dFrom").value, to = $("dTo").value, all = false){
+  const q = $("q").value.trim().toLowerCase(), exact = $("exactOnly").checked;
+  const fullRange = (!from || from <= DMIN) && (!to || to >= DMAX);
+  const T = {aa:numOr("tAA"), bl:numOr("tBL"), cost:numOr("tCost"), ttft:numOr("tTtft"), out:numOr("tOut"), ctx:numOr("tCtx"), err:numOr("tErr")};
+  const ge = (v, t) => t == null || (v != null && v >= t), le = (v, t) => t == null || (v != null && v <= t);
+  return RECS.filter(d => {
+    if (S.focus && d.model !== S.focus) return false;
+    if (d._hidden && !all) return false;
+    if (q && !(d.label + " " + d.model + " " + d.creator + " " + (d.provider || "") + " " + d.family).toLowerCase().includes(q)) return false;
+    if (!fullRange && (!d.release || (from && d.release < from) || (to && d.release > to))) return false;
+    if (exact && d.dateExact !== true) return false;
+    for (const id in CHIPS) if (!F[id].has(CHIPS[id].get(d))) return false;
+    return ge(d.aa5, T.aa) && ge(d.benchlm, T.bl) && le(d.costTask, T.cost) && le(d.ttft, T.ttft) && le(d.priceOut, T.out)
+      && ge(d.ctx, T.ctx == null ? null : T.ctx * 1000) && le(d.errRate, T.err);
+  });
+}
+const bestDir = ax => { const b = METRICS[S[ax]].best; return S[ax + "Inv"] ? (b === "max" ? "min" : "max") : b; };
+const better = (a, b, dir) => dir === "max" ? a > b : a < b;
+function reduce(rows, xd, yd){
+  if (S.gran === "endpoint") return rows;
+  const keyOf = S.gran === "family" ? d => d.creator + "|" + d.family : d => d.creator + "|" + d.model + "|" + (d.effort || "");
+  const groups = new Map();
+  rows.forEach(d => { const k = keyOf(d); (groups.get(k) || groups.set(k, []).get(k)).push(d); });
+  const out = [];
+  for (const g of groups.values()){
+    const fp = g.filter(d => d.firstParty === true), std = fp.filter(d => !d.variant);
+    const cand = std.length ? std : fp.length ? fp : g;   // priorité au fournisseur créateur, puis à son offre standard (hors Fast/Flex…)
+    out.push(cand.reduce((a, b) => better(b._y, a._y, yd) || (b._y === a._y && better(b._x, a._x, xd)) ? b : a));
+  }
+  return out;
+}
+// Balayage : tri selon X du meilleur au moins bon, on garde les points qui battent strictement le meilleur Y déjà vu.
+function pareto(rows, xd, yd){
+  const s = rows.slice().sort((a, b) => a._x !== b._x ? (xd === "max" ? b._x - a._x : a._x - b._x) : ((yd === "max" ? b._y - a._y : a._y - b._y) || (b.firstParty === true) - (a.firstParty === true)));   // ex æquo : l'offre du créateur d'abord
+  const front = []; let best = null;
+  for (const d of s) if (best === null || better(d._y, best, yd)){ front.push(d); best = d._y; }
+  return front;
+}
+
+/* ---------- Rendu ---------- */
+let last = {rows:[], front:new Set(), all:[]};
+function labelOf(d){
+  if (S.focus) return (d.provider || "?") + [d.effort, d.variant].filter(Boolean).map(s => " · " + s).join("");
+  const base = S.gran === "family" ? d.model : d.label;
+  return base + (d.firstParty === false ? " · " + d.provider : "");
+}
+function hover(d, onFront){
+  const L = [`<b>${esc(d.label)}</b>`, `${esc(d.creator)} — servi par ${esc(provOf(d))}${d.firstParty === false ? " (tiers)" : d.firstParty ? " (créateur)" : ""}`,
+    `Sortie : ${d.release ? fmt("release", Date.parse(d.release)) : "?"}${d.dateExact === false ? " (≈ approx.)" : ""} · ${licOf(d)} · ${d.era}`];
+  const m = [];
+  for (const k of ["aa5", "aa43", "benchlm", "arena", "eci", "gpqa", "mmlu", "mmluPro", "hle", "costTask", "cost43", "timeTask", "ttft", "speed", "errRate", "priceIn", "priceOut", "blended", "ctx", "params"])
+    if (d[k] != null) m.push(`${METRICS[k].short} : <b>${fmt(k, d[k])}</b>`);
+  for (let i = 0; i < m.length; i += 3) L.push(m.slice(i, i + 3).join("  ·  "));
+  if (onFront) L.push("<i>★ sur la frontière de Pareto</i>");
+  return L.join("<br>");
+}
+function sizes(rows){
+  if (S.sizeBy === "fixed") return rows.map(() => 10);
+  const vs = rows.map(d => d[S.sizeBy]).filter(v => v > 0).map(Math.log10);
+  if (!vs.length) return rows.map(() => 10);
+  const lo = Math.min(...vs), hi = Math.max(...vs), span = (hi - lo) || 1;
+  return rows.map(d => d[S.sizeBy] > 0 ? 8 + 20 * Math.sqrt((Math.log10(d[S.sizeBy]) - lo) / span) : 6);
+}
+function render(){
+  syncControls();
+  const xd = bestDir("x"), yd = bestDir("y"), mx = METRICS[S.x], my = METRICS[S.y];
+  $("xHint").textContent = `Meilleur = ${xd === "max" ? "plus grand" : mx.date ? "plus ancien" : "plus petit"}`;
+  $("yHint").textContent = `Meilleur = ${yd === "max" ? "plus grand" : my.date ? "plus ancien" : "plus petit"}`;
+  setPrices($("dTo").value || DMAX);
+  const pool = filtered();
+  // Seuls comptent les points qui ont les deux valeurs (et > 0 en échelle log)
+  const usable = d => {
+    d._x = val(d, S.x); d._y = val(d, S.y);
+    return d._x != null && d._y != null && !(S.xLog && d._x <= 0) && !(S.yLog && d._y <= 0);
+  };
+  // Pendant une animation, les axes sont figés sur l'étendue complète de l'intervalle animé
+  let fixed = null;
+  if (AN.extent){
+    const ext = filtered(AN.dates[0], AN.dates[1], true).filter(usable);
+    const span = (k, ax) => S.priceMode === "asof" && ["priceIn", "priceOut", "blended"].includes(k)
+      ? ext.flatMap(d => d.h ? d.h.map(p => k === "priceIn" ? p[1] : k === "priceOut" ? p[2] : bl3(p[1], p[2])) : [d[ax]]).filter(v => !S[k === S.x ? "xLog" : "yLog"] || v > 0) : ext.map(d => d[ax]);
+    const rng = (vs, k, log) => {
+      if (!vs.length) return null;
+      let lo = Infinity, hi = -Infinity; for (const v of vs){ if (v < lo) lo = v; if (v > hi) hi = v; }
+      if (METRICS[k].date){ const p = (hi - lo) * 0.04 || 15 * 864e5; return [new Date(lo - p).toISOString().slice(0, 10), new Date(hi + p).toISOString().slice(0, 10)]; }
+      if (log){ lo = Math.log10(lo); hi = Math.log10(hi); const p = (hi - lo) * 0.06 || 0.2; return [lo - p, hi + p]; }
+      const p = (hi - lo) * 0.06 || 1; return [lo - p, hi + p];
+    };
+    fixed = {x:rng(span(S.x, "_x"), S.x, S.xLog), y:rng(span(S.y, "_y"), S.y, S.yLog)};
+  }
+  let rows = pool.filter(usable);
+  const excluded = pool.length - rows.length;
+  rows = reduce(rows, xd, yd);
+  const gOf = GROUP[S.colorBy];
+  const groups = new Map();
+  rows.forEach(d => { const g = gOf(d); (groups.get(g) || groups.set(g, []).get(g)).push(d); });
+  const fronts = [];   // [{g, pts}]
+  if (S.pGroup) for (const [g, pts] of groups) fronts.push({g, pts:pareto(pts, xd, yd)}); else fronts.push({g:null, pts:pareto(rows, xd, yd)});
+  const front = new Set(); fronts.forEach(f => f.pts.forEach(d => front.add(d.id)));
+  const shown = S.pOnly ? rows.filter(d => front.has(d.id)) : rows;
+  const sz = new Map(); sizes(rows).forEach((s, i) => sz.set(rows[i].id, s));
+
+  const order = [...groups.keys()].sort((a, b) => S.colorBy === "year" ? a.localeCompare(b) : groups.get(b).length - groups.get(a).length || a.localeCompare(b));
+  const xv = d => mx.date ? d.release : d._x, yv = d => my.date ? d.release : d._y;
+  let nLeg = 0;   // légende limitée aux 26 premiers groupes, les autres restent visibles au survol
+  const traces = [], mtype = shown.length > 900 ? "scattergl" : "scatter";   // WebGL au-delà de 900 points
+  for (const g of order){
+    const pts = shown.filter(d => gOf(d) === g); if (!pts.length) continue;
+    const col = colorOf(S.colorBy, g);
+    if (++nLeg <= 26) traces.push({type:"scatter", mode:"markers", name:g.length > 24 ? g.slice(0, 23) + "…" : g, legendgroup:g, x:[null], y:[null], hoverinfo:"skip", marker:{color:col, size:10}});   // pastille de légende, toujours opaque
+    traces.push({
+      type:mtype, mode:"markers", name:g, legendgroup:g, showlegend:false,
+      x:pts.map(xv), y:pts.map(yv), customdata:pts.map(d => d.id),
+      hovertext:pts.map(d => hover(d, front.has(d.id))), hoverinfo:"text",
+      marker:{color:col, size:pts.map(d => sz.get(d.id)), symbol:pts.map(d => d.dateExact === false ? "diamond" : "circle"),
+        opacity:pts.map(d => S.pDim && S.pShow && !front.has(d.id) ? 0.22 : 0.95),
+        line:{color:pts.map(d => front.has(d.id) && S.pShow ? "#ffffff" : "#0b0d12"), width:pts.map(d => front.has(d.id) && S.pShow ? 1.6 : 1)}},
+    });
+  }
+  if (S.pShow) for (const f of fronts){
+    if (!f.pts.length) continue;
+    const pts = f.pts.slice().sort((a, b) => a._x - b._x);
+    const step = xd === "min" ? "hv" : "vh";
+    traces.push({type:"scatter", mode:"lines", x:pts.map(xv), y:pts.map(yv), hoverinfo:"skip", showlegend:f.g === null,
+      name:"Frontière de Pareto", legendgroup:f.g === null ? "__front" : f.g,
+      line:{color:f.g === null ? "#eceef2" : colorOf(S.colorBy, f.g), width:f.g === null ? 2 : 1.6, shape:S.shape === "step" ? step : S.shape, smoothing:0.8, dash:f.g === null ? "solid" : "solid"}});
+  }
+  const sel = S.sel && shown.find(d => d.id === S.sel);
+  if (sel) traces.push({type:"scatter", mode:"markers", x:[xv(sel)], y:[yv(sel)], hoverinfo:"skip", showlegend:false,
+    marker:{symbol:"circle-open", size:(sz.get(sel.id) || 10) + 12, color:"#ffffff", line:{width:2}}});
+
+  const arrow = (dir, m, ax) => ax === "x" ? (dir === "max" ? "  →  meilleur" : "  ←  meilleur") : (dir === "max" ? "  ↑  meilleur" : "  ↓  meilleur");
+  const axis = (k, ax, log, dir) => ({
+    title:{text:METRICS[k].name + arrow(dir, METRICS[k], ax), font:{size:12.5, color:"#9aa1b0"}, standoff:10},
+    type:METRICS[k].date ? "date" : log ? "log" : "linear", gridcolor:"#1d222c", zeroline:false, linecolor:"#323848",
+    tickfont:{color:"#9aa1b0", size:11}, tickprefix:METRICS[k].pre || "", automargin:true, hoverformat:METRICS[k].date ? "%d/%m/%Y" : undefined,
+  });
+  const title = PRESETS[S.preset] ? PRESETS[S.preset].name : `${my.short} vs ${mx.short}`;
+  const layout = {
+    paper_bgcolor:"#12151c", plot_bgcolor:"#12151c", font:{family:"Inter, system-ui, -apple-system, 'Segoe UI', sans-serif", color:"#eceef2", size:12},
+    title:{text:title + (S.focus ? ` — ${S.focus}` : ""), x:0.012, xanchor:"left", y:0.975, font:{size:14.5}},
+    margin:{l:64, r:16, t:44, b:52},
+    xaxis:Object.assign(axis(S.x, "x", S.xLog, xd), fixed && fixed.x ? {range:fixed.x, autorange:false} : {autorange:true}),
+    yaxis:Object.assign(axis(S.y, "y", S.yLog, yd), fixed && fixed.y ? {range:fixed.y, autorange:false} : {autorange:true}),
+    legend:{x:1.01, xanchor:"left", y:1, yanchor:"top", bgcolor:"rgba(0,0,0,0)", font:{size:11, color:"#c9cdd6"}, itemsizing:"constant", tracegroupgap:1},
+    hoverlabel:{bgcolor:"#0b0d12", bordercolor:"#323848", font:{size:12, color:"#eceef2"}, align:"left"}, hovermode:"closest", dragmode:"zoom", uirevision:S.x + S.y + S.xLog + S.yLog + (AN.extent ? "anim" + AN.dates.join() : ""),
+  };
+  const token = ++render.token;
+  Plotly.react("chart", traces, layout, {displaylogo:false, responsive:true, modeBarButtonsToRemove:["lasso2d", "select2d"]})
+    .then(gd => { if (token === render.token) placeLabels(gd, shown, front, xd, yd, sz); });
+  if (!render.bound){ $("chart").on("plotly_click", ev => { const p = ev.points && ev.points[0]; if (p && typeof p.customdata === "string"){ S.sel = p.customdata; render(); } }); render.bound = true; }
+
+  $("kN").textContent = shown.length; $("kP").textContent = front.size; $("kX").textContent = excluded;
+  last = {rows:shown, front, all:rows};
+  renderTable(); renderDetail();
+}
+
+/* ---------- Étiquettes : placement glouton sans chevauchement ----------
+   Chaque étiquette essaie d'abord le côté libre de la frontière (vers le « meilleur »), puis les trois autres coins ;
+   si aucun coin n'est libre elle est omise (le survol et le tableau donnent toujours le nom). */
+render.token = 0;
+function placeLabels(gd, shown, front, xd, yd, sz){
+  const ann = [];
+  if (S.labels !== "none"){
+    const fl = gd._fullLayout, xa = fl.xaxis, ya = fl.yaxis, W = xa._length, H = ya._length;
+    const pts = shown.filter(d => S.labels === "all" || front.has(d.id))
+      .map(d => ({d, px:xa.c2p(d._x), py:ya.c2p(d._y), f:front.has(d.id)}))
+      .filter(p => p.px >= -1 && p.px <= W + 1 && p.py >= -1 && p.py <= H + 1)
+      .sort((a, b) => (b.f - a.f) || (a.px - b.px));
+    const boxes = shown.filter(d => front.has(d.id)).map(d => { const x = xa.c2p(d._x), y = ya.c2p(d._y); return [x - 7, y - 7, x + 7, y + 7]; });
+    const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    const sx0 = xd === "min" ? -1 : 1, sy0 = yd === "max" ? -1 : 1;   // pixels : y vers le bas
+    const corners = [[sx0, sy0], [0, sy0], [sx0, -sy0], [-sx0, sy0], [0, -sy0], [-sx0, -sy0]];   // 0 = centré
+    let n = 0;
+    for (const p of pts){
+      if (++n > 400) break;
+      const txt = labelOf(p.d), w = txt.length * 5.7 + 4, h = 13, r = (sz.get(p.d.id) || 10) / 2 + 3;
+      for (const [sx, sy] of corners){
+        const x0 = sx < 0 ? p.px - r - w : sx > 0 ? p.px + r : p.px - w / 2, y0 = sy < 0 ? p.py - r - h : p.py + r, b = [x0, y0, x0 + w, y0 + h];
+        if (b[0] < -58 || b[2] > W + 8 || b[1] < -30 || b[3] > H + 4) continue;
+        if (boxes.some((o, i) => hit(b, o))) continue;
+        boxes.push(b);
+        ann.push({xref:"x", yref:"y", x:METRICS[S.x].date ? p.d.release : S.xLog ? Math.log10(p.d._x) : p.d._x,
+          y:METRICS[S.y].date ? p.d.release : S.yLog ? Math.log10(p.d._y) : p.d._y, text:esc(txt), showarrow:false,
+          xanchor:sx < 0 ? "right" : sx > 0 ? "left" : "center", yanchor:sy < 0 ? "bottom" : "top", xshift:sx * r, yshift:-sy * r,
+          font:{size:10.5, color:p.f ? "#eceef2" : "#9aa1b0"}, captureevents:false});
+        break;
+      }
+    }
+  }
+  // Pendant une animation : rappel de la date courante en grand, dans le coin des points dominés
+  if (AN.extent && AN.t != null){
+    const [A] = AN.extent, from = S.anMode === "win" ? Math.max(A, AN.t - +S.anWin + 1) : A;
+    ann.push({xref:"paper", yref:"paper", x:xd === "min" ? 0.985 : 0.015, y:yd === "max" ? 0.03 : 0.97, xanchor:xd === "min" ? "right" : "left", yanchor:yd === "max" ? "bottom" : "top",
+      text:(S.anMode === "win" ? mName(from) + " – " : "") + mName(AN.t), showarrow:false, font:{size:S.anMode === "win" ? 26 : 34, color:"rgba(236,238,242,0.30)"}, captureevents:false});
+  }
+  Plotly.relayout(gd, {annotations:ann});
+}
+
+/* ---------- Tableau ---------- */
+const COLS = [
+  {k:"label", t:"Modèle", get:d => d.label},
+  {k:"creator", t:"Créateur", get:d => d.creator},
+  {k:"provider", t:"Fournisseur", get:d => provOf(d)},
+  {k:"release", t:"Sortie", get:d => d.release || ""},
+  {k:"aa5", t:"AA v5", num:1}, {k:"aa43", t:"AA v4.3", num:1}, {k:"benchlm", t:"BenchLM", num:1}, {k:"arena", t:"LMArena", num:1}, {k:"gpqa", t:"GPQA", num:1}, {k:"mmlu", t:"MMLU", num:1},
+  {k:"costTask", t:"Coût/tâche", num:1}, {k:"ttft", t:"1er token", num:1}, {k:"priceOut", t:"Prix out", num:1},
+  {k:"blended", t:"Blended", num:1}, {k:"ctx", t:"Contexte", num:1},
+];
+$("thead").innerHTML = "<tr>" + COLS.map(c => `<th data-k="${c.k}" class="${c.num ? "num" : ""}">${c.t}</th>`).join("") + "</tr>";
+$("thead").onclick = e => { const th = e.target.closest("th"); if (!th) return; const k = th.dataset.k; S.sort = {k, dir:S.sort.k === k ? -S.sort.dir : (COLS.find(c => c.k === k).num ? -1 : 1)}; renderTable(); };
+function renderTable(){
+  let rows = S.tab === "front" ? last.rows.filter(d => last.front.has(d.id)) : last.rows.slice();
+  const c = COLS.find(c => c.k === S.sort.k);
+  if (c){
+    const g = c.num ? d => d[c.k] : c.get;
+    rows.sort((a, b) => { const va = g(a), vb = g(b); if (va == null || va === "") return 1; if (vb == null || vb === "") return -1; return (va < vb ? -1 : va > vb ? 1 : 0) * S.sort.dir; });
+  } else rows.sort((a, b) => a._x - b._x);
+  $("thead").querySelectorAll("th").forEach(th => { const c = COLS.find(c => c.k === th.dataset.k); th.textContent = c.t + (S.sort.k === c.k ? (S.sort.dir > 0 ? " ▲" : " ▼") : ""); });
+  $("tblCnt").textContent = `${rows.length} ligne${rows.length > 1 ? "s" : ""}`;
+  $("tbody").innerHTML = rows.map(d => `<tr data-id="${esc(d.id)}" class="${d.id === S.sel ? "sel" : ""}">
+    <td><span class="dot" style="background:${colorOf(S.colorBy, GROUP[S.colorBy](d))}"></span>${esc(d.label)}</td><td>${esc(d.creator)}</td>
+    <td>${esc(provOf(d))} ${d.firstParty === true ? '<span class="tag fp">créateur</span>' : d.firstParty === false ? '<span class="tag tp">tiers</span>' : ""}</td>
+    <td>${d.release ? (d.dateExact === false ? "≈ " : "") + d.release : "–"}</td>
+    ${["aa5", "aa43", "benchlm", "arena", "gpqa", "mmlu", "costTask", "ttft", "priceOut", "blended", "ctx"].map(k => `<td class="num">${fmt(k, d[k])}</td>`).join("")}</tr>`).join("");
+}
+$("tbody").onclick = e => { const tr = e.target.closest("tr"); if (!tr) return; S.sel = tr.dataset.id; render(); };
+
+/* ---------- Fiche détail ---------- */
+function renderDetail(){
+  const d = S.sel && RECS.find(r => r.id === S.sel); if (!d) return;
+  const kv = [["Créateur", d.creator], ["Fournisseur", provOf(d)], ["Effort", d.effort || "–"], ["Variante", d.variant || "–"],
+    ["Sortie", d.release ? (d.dateExact === false ? "≈ " : "") + fmt("release", Date.parse(d.release)) : "–"], ["Licence", licOf(d)], ["Source", d.era + " (" + d.sources.join(" + ") + ")"]];
+  for (const k of ["aa5", "aa43", "benchlm", "arena", "eci", "gpqa", "mmlu", "mmluPro", "hle", "costTask", "cost43", "timeTask", "ttft", "speed", "errRate", "priceIn", "priceOut", "blended", "ctx", "params"]) kv.push([METRICS[k].name, fmt(k, d[k])]);
+  const notes = [];
+  if (d.dateExact === false) notes.push("Date approximative" + (d.dateNote ? " : " + d.dateNote : "") + ".");
+  else if (d.dateNote) notes.push("Date : " + d.dateNote + ".");
+  if (d.priceNote && d.priceOut != null) notes.push("Prix : " + d.priceNote + ".");
+  if (d.gpqaSrc && d.gpqa != null) notes.push("GPQA : " + d.gpqaSrc + ".");
+  if (d.aa43 != null && d.aa43Est) notes.push("AA v4.3 : valeur estimée par Artificial Analysis à partir d'une partie des tests.");
+  if (d.perfDate && d.era !== "Leaderboard AA") notes.push("Latence / vitesse : mesure AA du " + d.perfDate + ".");
+  if (d.off) notes.push("Offre retirée : vue pour la dernière fois le " + d.off + ".");
+  if (d.mmluSrc && d.mmlu != null) notes.push("MMLU : " + d.mmluSrc + ".");
+  if (d.arena != null && d.arenaDate) notes.push("LMArena : score au relevé du " + d.arenaDate + ".");
+  if (d.notes) notes.push("Note de recherche : " + d.notes);
+  const refs = d.refs ? Object.entries(d.refs).filter(e => /^https?:\/\//.test(e[1])).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)}</a>`).join(" · ") : "";
+  const onF = last.front.has(d.id), vis = last.rows.some(r => r.id === d.id);
+  $("detail").innerHTML = `<div class="ttl">${esc(d.label)}</div>
+    <div style="margin-top:3px">${d.firstParty === true ? '<span class="tag fp">créateur</span>' : d.firstParty === false ? '<span class="tag tp">tiers</span>' : ""}
+    ${onF ? '<span class="tag pf">★ sur la frontière</span>' : vis ? '<span class="tag">dominé</span>' : '<span class="tag">hors de la vue courante</span>'}</div>
+    <div class="kv">${kv.map(([a, b]) => `<span>${esc(a)}</span><span>${esc(b)}</span>`).join("")}</div>
+    ${d.h && d.h.length ? `<div style="margin-top:8px;color:var(--ink2)">Historique du prix ($/M, input · output)</div><table class="hist">${d.h.map(p => `<tr><td>${p[0]}</td><td>$${nf(p[1], 4)}</td><td>$${nf(p[2], 4)}</td></tr>`).join("")}${d.off ? `<tr><td>${d.off}</td><td colspan="2">offre retirée</td></tr>` : ""}</table>` : ""}
+    ${notes.length ? `<div class="notes" style="margin-top:7px">${notes.map(esc).join("<br>")}</div>` : ""}
+    ${refs ? `<div style="margin-top:6px;font-size:11.5px">Références : ${refs}</div>` : ""}`;
+}
+
+/* ---------- Exports ---------- */
+$("pngBtn").onclick = () => Plotly.downloadImage("chart", {format:"png", width:1800, height:1000, scale:1, filename:"llm_pareto_" + S.preset});
+function csvText(){
+  const keys = ["id", "label", "model", "effort", "variant", "family", "creator", "provider", "firstParty", "release", "dateExact", "open", "era", "aa5", "benchlm", "gpqa", "mmlu", "costTask", "timeTask", "ttft", "errRate", "priceIn", "priceOut", "blended", "ctx", "arena", "eci", "aa43", "mmluPro", "hle", "cost43", "speed", "params", "off"];
+  const cell = v => v == null ? "" : typeof v === "number" ? String(v).replace(".", ",") : typeof v === "boolean" ? (v ? "oui" : "non") : '"' + String(v).replace(/"/g, '""') + '"';
+  return [keys.concat("pareto").join(";"), ...last.rows.map(d => keys.map(k => cell(d[k])).concat(last.front.has(d.id) ? "oui" : "non").join(";"))].join("\r\n");
+}
+$("csvBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csvText()], {type:"text/csv;charset=utf-8"}));
+  a.download = "llm_pareto_" + S.preset + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* ---------- Notes ---------- */
+const frDate = s => s ? new Date(s).toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"}) : "?";
+const nCat = RECS.filter(d => d.era === "Catalogues fournisseurs").length, nProv = new Set(RECS.map(d => d.provider).filter(Boolean)).size, nMod = new Set(RECS.map(d => d.creator + "|" + d.model)).size;
+const nAA = RECS.filter(d => d.era === "Leaderboard AA").length, nAr = RECS.length - nAA - nCat;
+$("subtitle").textContent = `${nf(RECS.length, 0)} points · ${nf(nMod, 0)} modèles · ${nProv} fournisseurs · ${DMIN.slice(0, 4)}–${DMAX.slice(0, 4)} · relevé du ${frDate(META.aaFetched)}`;
+$("notes").innerHTML = `
+<p><b>Leaderboard AA</b> (${nAA} lignes) — <a href="https://artificialanalysis.ai/leaderboards/providers" target="_blank" rel="noopener">Artificial Analysis</a>, relevé du ${frDate(META.aaFetched)} : une ligne par endpoint (modèle × fournisseur d'API × niveau d'effort), complétée par les modèles de la page « models » sans endpoint mesuré. Intelligence Index ${esc(META.aaIndexVersion || "v5")}, coût et temps par tâche, latence du premier token de réponse, taux d'erreur, prix de l'endpoint.</p>
+<p><b>L'échelle AA v5 ne note pas les anciens modèles</b> : elle ne couvre que les modèles actuels. Pour comparer les époques, les métriques cross-ères sont le <b>score LMArena</b> (Elo du classement texte, modèles depuis 2023, valeur au dernier relevé où le modèle figure ; l'échelle a été recalibrée plusieurs fois, les anciens modèles retirés gardent donc un score figé), l'<b>indice ECI d'Epoch AI</b>, le MMLU pour 2019–2024, et le <b>score BenchLM</b> (<a href="https://benchlm.ai/llm-price-performance" target="_blank" rel="noopener">benchlm.ai</a>, composite, de GPT-4 Turbo à aujourd'hui ; prix de liste au ${frDate(META.benchlmPricingAsOf)}). Un même score BenchLM est reporté sur tous les endpoints d'un modèle.</p>
+<p><b>Archives historiques</b> (${nAr} modèles) — trois couches. (1) Recherche web modèle par modèle : dates, prix de lancement, MMLU et GPQA Diamond tels que publiés par les éditeurs (annonces, pages de prix, model cards, articles, forums) ; valeur vide si non trouvée ; la fiche détail reprend la note de recherche (en anglais) et les liens. (2) Jeux de données publics : <a href="https://epoch.ai/benchmarks" target="_blank" rel="noopener">Epoch AI</a> (dates, GPQA mesuré, MMLU des articles, ECI), <a href="https://lmarena.ai" target="_blank" rel="noopener">LMArena</a> (261 relevés depuis mai 2023), <a href="https://lifearchitect.ai/models-table/" target="_blank" rel="noopener">LifeArchitect Models Table</a> (MMLU / GPQA annoncés, jusqu'à mai 2026), Open LLM Leaderboard v1 (MMLU 5-shot mesuré). (3) Prix : premiers prix relevés par <a href="https://www.llm-prices.com" target="_blank" rel="noopener">llm-prices</a>, genai-prices, LiteLLM, et instantanés mensuels d'<a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> depuis juillet 2023 (y compris les modèles retirés ; fournisseur « OpenRouter » = tiers). Une valeur déjà présente n'est jamais remplacée par une couche suivante ; la provenance de chaque MMLU, GPQA, prix et date figure dans la fiche détail.</p>
+<p><b>Catalogues fournisseurs</b> (${nf(nCat, 0)} offres) — une ligne par modèle et par hébergeur, avec l'historique daté de ses prix : <a href="https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices" target="_blank" rel="noopener">API officielle des tarifs Azure</a>, <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/price-changes.html" target="_blank" rel="noopener">liste de prix AWS Bedrock</a> (toutes les versions depuis septembre 2023), <a href="https://models.dev" target="_blank" rel="noopener">models.dev</a>, <a href="https://github.com/BerriAI/litellm" target="_blank" rel="noopener">LiteLLM</a> (depuis septembre 2023), OpenRouter, et les pages d'Artificial Analysis archivées chaque mois depuis mars 2024. La date d'un changement est celle du premier relevé qui le montre : elle peut suivre le changement réel d'un mois ou deux. Les passerelles et revendeurs sont écartés.</p>
+<p><b>AA v4.3</b> : dernière version de l'index avant la v5, relevée le 2 octobre 2026. C'est la seule échelle AA qui note ensemble GPT-3.5, Llama 2 et les modèles de 2026. Pour les anciens modèles, la valeur est une estimation d'Artificial Analysis (signalée dans la fiche). Elle n'est pas comparable à la v5, et les modèles sortis depuis octobre 2026 n'en ont pas.</p>
+<p><b>Mise à jour</b> : chaque lundi à 9 h. Les nouveautés s'ajoutent ; un modèle ou un prix disparu d'une source reste dans l'historique.</p>
+<p><b>Dates approximatives (◆)</b> : mois d'annonce seul (LifeArchitect), date de première apparition dans LMArena (la sortie peut être antérieure), ou date d'ajout à OpenRouter. Cochez « Dates exactes uniquement » pour les écarter.</p>
+<p><b>MMLU</b> : 5-shot quand la source le publie ainsi ; sinon zéro-shot, modèle de base ou valeur mesurée par un tiers (provenance dans la fiche détail). Les valeurs ne sont pas strictement comparables entre sources.</p>
+<p><b>GPQA</b> : valeur de l'éditeur ou mesurée par Epoch AI pour les archives, valeur mesurée par AA pour les lignes du leaderboard (la fiche détail précise laquelle). Elles ne sont pas strictement comparables.</p>
+<p><b>Dates</b> : ◆ = jour inconnu ou approximatif. Créateur = le fournisseur est le labo qui a créé le modèle (Google AI Studio et Vertex comptent comme Google ; Bedrock et Azure sont des tiers, sauf pour les modèles Amazon et Microsoft).</p>
+<p><b>Frontière</b> : tri selon X dans le sens « meilleur », puis balayage en gardant les points qui battent strictement le meilleur Y déjà vu ; recalculée à chaque changement de filtre.</p>`;
+
+buildChips(); reset(); applyUI(); render();
+window.__app = {get state(){ return S; }, get last(){ return last; }, csvText, RECS, AN};
+</script>
+</body>
+</html>
